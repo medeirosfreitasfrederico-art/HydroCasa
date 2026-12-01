@@ -1,35 +1,19 @@
-# Segurança do reset remoto — HydroCasa
+# Segurança do HydroCasa
 
-O painel público NÃO expõe ou executa o reset. O endpoint do firmware `POST /api/reset` precisa de uma autorização própria antes de ser disponibilizado por uma interface técnica.
+## ESP32 na rede local
 
-## Requisito obrigatório do firmware
-1. Recusar requisições anônimas com HTTP 401/403 e nunca efetuar reset antes de validar credenciais.
-2. Autenticar no firmware (ou num proxy HTTPS autenticado de confiança) por sessão/autorização, não por um PIN somente comparado no navegador.
-3. Nunca incorporar token, senha ou PIN em HTML, CSS, JS, commits ou parâmetros de URL.
-4. Guardar segredos em armazenamento seguro do dispositivo/provisionamento fora do repositório. Na rede local HTTP, credenciais podem ser interceptadas; para acesso remoto usar HTTPS via gateway confiável.
-5. Limitar tentativas, registrar data/hora do reset autenticado no servidor e restringir CORS/origem quando aplicável. CORS, sozinho, não é autenticação.
-6. Exigir uma segunda confirmação explícita com `ZERAR` na interface técnica, após autenticação de verdade; oferecer exportação do histórico antes da operação.
-7. Verificar novamente privilégios no momento do POST e retornar um JSON `{ok:true, reset_at:"..."}` no sucesso.
+Grave o firmware atualizado e envie os arquivos de `data/` para o LittleFS na mesma atualização. O firmware só inicia o Wi-Fi e o servidor quando a configuração local inclui uma senha de Wi-Fi e uma senha distinta de pelo menos 24 caracteres para o painel. Use uma senha aleatória exclusiva e guarde `DeviceSecrets.h` fora do Git. O binário gravado no ESP32 contém as credenciais locais, então mantenha-o privado. Se alguma senha antiga do firmware ainda estiver em uso, troque-a no roteador. O histórico Git pode manter cópias dela.
 
-### Fluxo sugerido (pseudocódigo C++ para adaptar à biblioteca HTTP usada pelo projeto)
+O painel e as rotas de medição, configuração e histórico exigem o usuário `hydrocasa` e a senha do painel por HTTP Digest. O ESP32 usa HTTP. Mantenha-o numa rede local confiável e isolada, sem redirecionamento de portas ou proxy público. HTTP Digest autentica o acesso, mas o tráfego e as medições continuam sem criptografia.
 
-```cpp
-void handleReset() {
-  // ATENÇÃO: implementação ilustrativa, NÃO pronta para uso sem TLS e autenticação.
-  // A função isAuthorizedRequest deve verificar sessão/credencial gerada
-  // por backend HTTPS confiável; não usar token hardcoded no frontend.
-  if (!isAuthorizedRequest()) {
-    server.send(403, "application/json", "{\"ok\":false,\"error\":\"acesso_negado\"}");
-    return;
-  }
-  if (!isResetRateAllowed()) {
-    server.send(429, "application/json", "{\"ok\":false,\"error\":\"limite\"}");
-    return;
-  }
-  // Fazer snapshot/persistir estado e executar rotina REAL de reset já existente.
-  performAuthenticatedReset();
-  server.send(200, "application/json", "{\"ok\":true}");
-}
-```
+O firmware não registra uma rota de reset remoto. **Zerar dados deste navegador** afeta apenas o armazenamento local. Reiniciar a placa inicia uma nova sessão de contagem, e o painel preserva as medições já observadas no navegador.
 
-**Atenção:** até implementar e testar a autorização no firmware, bloquear /api/reset no servidor ou restringi-lo fisicamente à rede/equipamento. Remover o botão do frontend **não impede uma chamada HTTP direta** à rota.
+As gravações do histórico usam a data validada do navegador e os pulsos medidos no ESP32. O dispositivo grava no máximo uma vez por minuto e mantém um CSV atual e um anterior. Uma gravação que ultrapassaria 64 KiB troca o arquivo atual pelo anterior. Baixe os arquivos autenticados em `/api/daily.csv` e `/api/daily.previous.csv` antes que a próxima rotação substitua o anterior. Preserve os arquivos antigos antes de atualizar a partição LittleFS. Inspecione CSVs gerados com firmware antigo como texto, pois as datas antigas aceitavam conteúdo sem validação.
+
+## Painel público na Vercel
+
+Defina como **Root Directory** do projeto a pasta `HydroCasa_ESP32_LittleFS1.0.0-20261001T112649Z-1-001/HydroCasa_ESP32_LittleFS1.0.0/data`. O `vercel.json` dessa pasta configura o build estático, publica o diretório `dist` e aplica os cabeçalhos de segurança. Mantenha o site público em modo de demonstração, sem redirecionar `/api/*` para dispositivos.
+
+O build publica arquivos de interface e exclui testes, arquivos ocultos, firmware e configurações. Os hashes `sha256-` em `script-src` correspondem ao conteúdo exato dos scripts inline de `index.html` e `simulador.html`. Se alterar um desses scripts, atualize seu hash em `vercel.json` e execute `node tests/ui-smoke.cjs` com Playwright antes de publicar.
+
+Após o deploy, confira os cabeçalhos na página inicial, a abertura do simulador e a ausência de firmware, credenciais e rotas de administração no domínio público.

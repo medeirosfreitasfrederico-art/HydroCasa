@@ -149,7 +149,7 @@ async function poll(){
     if(recovered) { const n=$("#connectionNoticeText"); if(n)n.textContent="Conexão restabelecida."; }
     addSnapshot(day,d,now);
     updateLive();
-    await syncToEsp(d,day);
+    await syncToEsp(day);
   } catch(e) {
     state.connected=false;
     failures++;
@@ -164,10 +164,9 @@ async function poll(){
   }
 }
 
-async function syncToEsp(d,day){
+async function syncToEsp(day){
   try {
-    await requestJson("/api/daily",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({date:day,liters1:d.liters1,liters2:d.liters2})});
+    await requestJson("/api/daily",{method:"POST",headers:{"X-HydroCasa-Date":day}});
     state.syncError=false;
   } catch(e) { state.syncError=true; }
   updateConnection();
@@ -516,10 +515,7 @@ try { if(localStorage.getItem("hydrocasa_theme")==="dark")document.body.classLis
 // Remote reset is deliberately unavailable to public clients.
 // Firmware must require server-side authorization before this action can be reintroduced.
 
-function clock(){
-  const d=new Date();$("#clock").textContent=d.toLocaleTimeString("pt-BR");$("#dateLabel").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
-}
-setInterval(clock,1000);clock();
+
 // Ponte explícita para os módulos de interface (atividades.js, inicio.js).
 window.HydroApp={state,save,todayKey,keyForDate,volume,escapeHtml,
   refresh(){renderCalendar();updateAnalysis();updateHousehold();if(typeof window.HydroInicio?.refresh==="function")window.HydroInicio.refresh();}};

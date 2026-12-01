@@ -1,8 +1,6 @@
 /* Página inicial para leigos (inicio.js). */
 :root{--hc-leve-txt:#854d0e;--hc-mod-txt:#c2410c;--hc-ok-txt:#15803d;--hc-ok:#16a34a;--hc-ok-bg:#ecfdf3;--hc-leve:#ca8a04;--hc-leve-bg:#fefce8;--hc-mod:#ea580c;--hc-mod-bg:#fff4ec;--hc-alto:#dc2626;--hc-alto-bg:#fff1f1;--hc-ext:#991b1b;--hc-ext-bg:#fde8e8;--hc-s1:#2563eb;--hc-s2:#8b5cf6}
 body.dark{--hc-leve-txt:#fde047;--hc-mod-txt:#fdba74;--hc-ok-txt:#86efac;--hc-ok:#4ade80;--hc-ok-bg:#0f2a1c;--hc-leve:#facc15;--hc-leve-bg:#2a2610;--hc-mod:#fb923c;--hc-mod-bg:#2e1d10;--hc-alto:#f87171;--hc-alto-bg:#331a1d;--hc-ext:#fca5a5;--hc-ext-bg:#3a1416;--hc-s1:#60a5fa;--hc-s2:#a78bfa}
-/* Com o perfil pronto, a página começa direto pelos números; a apresentação fica no primeiro acesso. */
-body.hc-perfil-ok #dashboard-page .hero-premium,body.hc-perfil-ok #dashboard-page .getting-started{display:none!important}
 body[data-ux-tab]:not([data-ux-tab="dashboard"]) #hojeResumo,body[data-ux-tab]:not([data-ux-tab="dashboard"]) #usoGraficos,body[data-ux-tab]:not([data-ux-tab="dashboard"]) .hc-tecnico{display:none}
 #dashboard .dashboard-grid,#dashboard .lower-grid,#dashboard>.section-heading{display:none}
 
@@ -372,3 +370,109 @@ body.dark .hc-demo-note{background:#3b2f12;color:#fde68a}
 /* Nenhuma página rola para os lados (tabelas largas rolam dentro do próprio quadro). */
 @supports (overflow:clip){html{overflow-x:clip}}
 @media (max-width:700px){.hc-bars-hist.is-mid .hc-bar:nth-child(even) .hc-day-label{display:none}.hc-bars-hist .hc-day-label small{font-size:10px}}
+
+/* Resumo principal e navegação do HydroCasa. */
+.hydro-app{--home-accent:#096481;--home-bg:#f4f7f7;--home-line:#d6e2e4;background:var(--home-bg)}
+.hydro-app.dark{--home-accent:#8bd8ef;--home-bg:#0d1723;--home-line:#304153}
+.hydro-app .topbar{position:relative;display:grid;grid-template-columns:1fr auto 1fr;gap:24px;height:auto;min-height:72px;padding:0 max(5vw,calc((100% - 1080px)/2));background:var(--surface);border-color:var(--home-line);backdrop-filter:none}
+.hydro-app .brand{width:max-content;gap:8px}
+.hydro-app .brand .brand-logo{height:34px;width:34px;flex-basis:34px;border-radius:0;background:none;box-shadow:none}
+.hydro-app .topbar .brand>div{display:block}
+.hydro-app .brand strong{display:block;font-size:20px;letter-spacing:-.035em}
+.hydro-app .header-actions{justify-self:end}
+.hydro-app .header-actions .icon-btn{border-radius:8px}
+.hydro-app[data-connection-state="semDados"] #connectionBadge{display:none}
+.hydro-app .topbar .page-nav{height:100%;width:auto;gap:20px;padding:0;flex-wrap:nowrap;overflow:visible}
+.hydro-app .topbar .page-nav a{display:flex;align-items:center;white-space:nowrap;padding:0 3px;min-height:44px;border:0;border-radius:0;background:none;color:var(--muted);font-size:14px}
+.hydro-app .topbar .page-nav a:not([aria-current="page"]){background:none}
+.hydro-app .topbar .page-nav a[aria-current="page"]{box-shadow:inset 0 -2px var(--home-accent);color:var(--home-accent)}
+.hydro-app main.shell{width:min(1080px,calc(100% - 36px))}
+.skip-link{position:absolute;z-index:1200;inset:8px auto auto 12px;transform:translateY(-150%);padding:10px 14px;color:var(--text);background:var(--surface);border:1px solid var(--home-line);border-radius:6px}
+.skip-link:focus{transform:none}
+.overview-heading{margin:34px 0 20px}
+.overview-heading h1{font-size:clamp(30px,5vw,46px);line-height:1.12;letter-spacing:-.045em;margin:0 0 12px}
+.overview-source-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.overview-source{margin:0;color:var(--muted);font-size:14px}
+.overview-source[data-source="demo"],.overview-source[data-source="live"]{display:inline-block;padding:4px 9px;border-radius:5px;background:color-mix(in srgb,var(--home-accent) 9%,transparent);color:var(--home-accent);font-weight:650}
+.overview-demo-button{border:0;background:none;color:var(--home-accent);padding:5px 0;font:inherit;font-weight:650;text-decoration:underline;cursor:pointer}
+#overviewReadings:empty{min-height:360px}
+#hojeResumo{margin:0;padding:0;border:1px solid var(--home-line);border-radius:14px;background:var(--surface);box-shadow:none}
+#hojeResumo .hc-hoje-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:23px 28px}
+#hojeResumo .hc-kicker{gap:6px 9px;letter-spacing:0;font-weight:650;color:var(--text)}
+body:not([data-connection-state="online"]) #hojeResumo .hc-live-dot{display:none}
+#hojeResumo .hc-kicker h2,#hojeResumo .hc-points h2,#hojeResumo .hc-chart-head h2{font-size:19px;line-height:1.3;margin:0;letter-spacing:-.02em;color:var(--text)}
+#hojeResumo .hc-big strong{color:var(--text);background:none}
+#hojeResumo .hc-big span{font-size:20px}
+#hojeResumo .hc-sub{margin:5px 0 0}
+#hojeResumo .hc-money{margin:8px 0 0}
+#hojeResumo .hc-money:empty{display:none}
+.hc-points{min-width:0;border-left:1px solid var(--home-line);padding-inline-start:24px}
+.hc-points h2{margin-block-end:12px!important}
+.hc-points .hc-split-row:last-of-type{margin-bottom:6px}
+.hc-points .hc-split-track{height:6px}
+.hc-points .hc-split-track span{background:var(--home-accent)}
+#hojeResumo .hc-charts{display:block;margin:0;border-top:1px solid var(--home-line)}
+#hojeResumo .hc-week{padding:19px 28px;border:0;background:none;box-shadow:none}
+#hojeResumo .hc-chart-head{justify-content:space-between;align-items:center;gap:8px}
+#hojeResumo .hc-chart-head a{white-space:nowrap;font-size:14px;color:var(--home-accent);font-weight:650;text-underline-offset:3px}
+#hojeResumo .hc-week .hc-bars{height:145px}
+#hojeResumo .hc-week .hc-bars:has(.hc-empty){height:auto;min-height:63px}
+#hojeResumo .hc-week .hc-bar-fill{border-radius:4px 4px 0 0}
+#hojeResumo .hc-week .hc-legend{margin-top:8px}
+#hojeResumo .hc-week .hc-legend:empty{display:none}
+#hojeResumo[data-demo="true"] .hc-week .hc-bar[data-level="none"] .hc-bar-fill{background:#b9d6df}
+#hojeResumo[data-demo="true"] .hc-week .hc-bar.is-now .hc-bar-fill{background:var(--home-accent);opacity:1;box-shadow:none}
+#hojeResumo .hc-actions{display:flex;flex-wrap:wrap;gap:8px 18px;padding:11px 28px;margin:0;border-top:1px solid var(--home-line)}
+#hojeResumo .hc-actions button{padding:5px 0;min-height:36px;border:0;background:none;border-radius:3px;box-shadow:none;color:var(--home-accent);font-size:14px;font-weight:630}
+#hojeResumo .hc-actions button:hover{text-decoration:underline}
+#hojeResumo .hc-leak{margin:15px 20px 0}
+.device-help,.overview-details{margin:14px 0;color:var(--muted)}
+.device-help summary,.overview-details summary{width:fit-content;cursor:pointer;color:var(--home-accent);font-size:14px;font-weight:650;line-height:1.4;padding:8px 0}
+.device-help p{margin:6px 0 10px;max-width:72ch;font-size:14px}
+.overview-details .hc-insight-grid{display:grid;grid-template-columns:minmax(200px,1.25fr) minmax(120px,.65fr) minmax(200px,1fr);gap:14px;align-items:center;margin:12px 0}
+.overview-details .hc-hours{margin-top:16px}
+.hydro-app[data-ux-tab]:not([data-ux-tab="dashboard"]) .overview-details,.hydro-app[data-ux-tab]:not([data-ux-tab="dashboard"]) #connectionNotice,
+.hydro-app[data-connection-state="semDados"] #connectionNotice{display:none}
+#dashboard-page .dashboard-shortcuts-area{position:static;display:block;padding:0;margin:18px 0 14px;border:0;background:none;box-shadow:none;backdrop-filter:none}
+#dashboard-page .dashboard-shortcuts-area>.dashboard-shortcuts{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;background:none;overflow:visible}
+#dashboard-page .dashboard-shortcuts-area .dashboard-shortcuts .tab{min-width:0;min-height:40px;padding:8px 11px;border:1px solid var(--home-line);border-radius:6px;background:var(--surface);color:var(--text);text-align:left;transition:none}
+#dashboard-page .dashboard-shortcuts-area .dashboard-shortcuts .tab.active{outline:0;background:color-mix(in srgb,var(--home-accent) 9%,var(--surface));color:var(--home-accent);border-color:var(--home-line);box-shadow:none}
+#dashboard-page .dashboard-shortcuts-area .dashboard-shortcuts .tab:focus-visible{outline:2px solid var(--home-accent);outline-offset:2px}
+.overview-about{margin:26px 0 32px;padding:19px 0;border-top:1px solid var(--home-line);color:var(--muted)}
+.overview-about h2{margin:0 0 8px;color:var(--text);font-size:22px;letter-spacing:-.02em}
+.overview-about p{max-width:74ch;margin:8px 0;font-size:15px;line-height:1.6}
+.overview-about a,.history-calendar-link,.footer-links a{color:var(--home-accent);text-underline-offset:3px}
+.history-calendar-link{display:inline-block;margin-bottom:10px;font-weight:650}
+.footer-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-inline-start:auto;font-size:14px}
+@media(max-width:800px){
+ .hydro-app .topbar{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 18px 0}
+ .hydro-app .topbar .page-nav{grid-row:2;grid-column:1/-1;justify-content:center}
+ .hydro-app .header-actions{grid-column:2;grid-row:1}
+ .overview-details .hc-insight-grid{grid-template-columns:1fr 1fr}
+ .overview-details .hc-verdict{grid-column:1/-1}
+}
+@media(max-width:570px){
+ .hydro-app .topbar .page-nav{justify-content:flex-start;gap:19px}
+ .hydro-app .topbar .brand strong{display:block;font-size:17px}
+ .hydro-app .brand .brand-logo{width:28px;height:28px;flex-basis:28px}
+ .hydro-app .topbar .header-actions{gap:5px}
+ .hydro-app .topbar .header-actions .icon-btn{width:36px;height:36px;min-width:36px;padding:0}
+ .hydro-app .topbar #connectionBadge{display:none}
+ .overview-heading{margin:22px 0 14px}
+ .overview-heading h1{margin-bottom:9px}
+ #overviewReadings:empty{min-height:420px}
+ #hojeResumo .hc-hoje-grid{grid-template-columns:1fr;gap:12px;padding:15px 16px}
+ .hc-points{border-left:0;border-top:1px solid var(--home-line);padding:12px 0 0}
+ #hcSplit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+ #hcSplit .hc-split-top{display:block}
+ #hcSplit .hc-split-top>span{display:block}
+ #hcSplit .hc-split-note{grid-column:1/-1}
+ #hojeResumo .hc-week{padding:13px 15px}
+ #hojeResumo .hc-week .hc-bars{height:115px}
+ #hojeResumo .hc-chart-head a{font-size:13px}
+ #hojeResumo .hc-chart-head h2{font-size:17px}
+ #hojeResumo .hc-actions{padding:5px 15px;gap:2px 12px}
+ #hojeResumo .hc-actions button{flex:0 1 auto;font-size:13px}
+ .overview-details .hc-insight-grid{grid-template-columns:1fr}
+ .footer-links{margin-inline-start:0}
+}

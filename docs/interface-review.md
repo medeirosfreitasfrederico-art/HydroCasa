@@ -8,7 +8,7 @@ python -m pip install cairosvg
 python scripts/export-og-image.py
 ```
 
-Publicar `hydrocasa-og.png` na mesma pasta estática que `index.html` e atualizar **og:image** e **twitter:image** de `hydrocasa-og.svg` para `hydrocasa-og.png`. SVG pode não gerar prévia em WhatsApp/LinkedIn; a entrega de PNG é necessária para maior compatibilidade. Testar: https://www.opengraph.xyz/ , https://developers.facebook.com/tools/debug/ e https://www.linkedin.com/post-inspector/ . Após publicar, fazer nova inspeção (Scrape Again/Inspect) e, se necessário, versão nova na URL do PNG para invalidar cache.
+A versão publicada usa `hydrocasa-og.png` nos metadados de compartilhamento. Após editar a arte, execute a exportação de novo e confira a prévia do link no domínio publicado.
 
 ## Microcopy — alterações efetuadas
 | Antes | Depois | Ressalva completa |

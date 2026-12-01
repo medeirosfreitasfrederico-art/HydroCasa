@@ -1,18 +1,12 @@
 (()=>{'use strict';
 const trigger=document.getElementById('openHydroTour');if(!trigger)return;
 const steps=[
- {selector:'#hojeResumo .hc-main',title:'Hoje na sua casa',description:'Aqui aparece quanta água a casa usou hoje, em litros, e se isso está dentro do esperado para quem mora aí. Com o preço da água, mostra também o valor em reais.'},
- {selector:'#hcGauge',title:'Comparação com o esperado',description:'O círculo mostra quanto do consumo esperado para o dia já foi usado. Verde: dentro do esperado. Amarelo, laranja e vermelho: acima.'},
- {selector:'#hcNow',title:'Água correndo agora',description:'Mostra, em tempo real, se a água está passando por algum sensor. Se ela ficar correndo sem parar, aparece um aviso vermelho no topo da página.'},
- {selector:'#hcCusto',title:'Quanto sua água custa',description:'Mostra quanto já foi gasto e a previsão para hoje, a semana, o mês e o ano, comparando com o esperado. Embaixo, o simulador mostra quanto uma pequena economia por dia representa na conta.'},
- {selector:'#connectionBadge, .header-actions',title:'Conexão com o ESP32',description:'“Online” quer dizer que o painel está recebendo as medições dos sensores. O botão de perfil e o Relatório PDF também ficam aqui em cima.'},
- {selector:'#usoGraficos',title:'Quando e onde a água foi usada',description:'Os gráficos mostram o uso em cada hora de hoje, os últimos 7 dias comparados com o esperado e quanto cada ponto da casa gastou.'},
- {selector:'#dashboard-page .tabs',title:'Abas do painel',description:'Calendário mostra os dias anteriores. Em “Justificar consumo” você conta o que aconteceu no dia (banho longo, máquina de lavar…) para explicar o gasto.'},
- {selector:'#hcJustify',title:'Justificar consumo',description:'Gastou mais por um motivo? Use este botão: escolha a atividade, diga quanto tempo durou e veja quanto da água medida ficou explicado.'},
- {selector:'[data-page="consumption"]',title:'Meu consumo',description:'Histórico completo, com filtros por período e uma tabela com todos os dias.'},
- {selector:'[data-page="simulator"]',title:'Simulador',description:'Teste hábitos (como banhos mais curtos) e veja a economia estimada. Nada do simulador muda as medições reais.'},
- {selector:'[data-page="sources"]',title:'Fontes e estudos',description:'De onde vêm as referências usadas nas comparações e os limites de cada estimativa.'},
- {selector:'#hcTour, #heroTourButton',title:'Pronto!',description:'Você pode refazer este tour quando quiser por este botão.'}
+ {selector:'#overviewSource',title:'De onde vêm os dados',description:'O painel indica se os números vêm do ESP32, de leituras salvas ou de uma demonstração.'},
+ {selector:'#hojeResumo .hc-hoje-grid',title:'Consumo de hoje',description:'Veja o total em litros e quanto passou por cada ponto monitorado.'},
+ {selector:'#usoGraficos',title:'Últimos 7 dias',description:'Confira o consumo da semana. Em Ver histórico você pode escolher outras datas, consultar o calendário e gerar um PDF.'},
+ {selector:'#overviewDetails summary',title:'Comparação e vazão',description:'Abra este bloco para ver o consumo por hora, comparar com uma referência e saber se há água passando agora.'},
+ {selector:'#hcCusto',title:'Gasto e previsão',description:'Informe o preço da água para acompanhar a estimativa em reais e testar quanto seria possível economizar.'},
+ {selector:'[data-page="simulator"]',title:'Simulador de banho',description:'Mude a duração ou a vazão do banho para estimar a diferença em litros.'}
 ];
 let index=0,active=false,previousFocus=null,previousOverflow='',highlighted=null;
 const spotlight=document.createElement('div');spotlight.className='hydro-tour-spotlight';spotlight.hidden=true;document.body.appendChild(spotlight);
