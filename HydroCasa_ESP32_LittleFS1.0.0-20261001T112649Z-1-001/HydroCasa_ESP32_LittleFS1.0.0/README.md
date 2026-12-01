@@ -39,16 +39,18 @@ Faça uma calibração:
 
 ## Como instalar
 
-1. Abra `HydroCasa.ino` no Arduino IDE.
+1. Copie o sketch e seus cabeçalhos para uma pasta chamada `HydroCasa` e abra `HydroCasa.ino` no Arduino IDE.
 2. Selecione sua placa ESP32.
-3. Instale/configure o core ESP32.
-4. Coloque seu SSID e senha no código.
+3. Instale o core Arduino-ESP32 3.x.
+4. Copie `DeviceSecrets.example.h` para `DeviceSecrets.h` ao lado do sketch. Preencha o SSID e a senha de Wi-Fi e configure uma senha aleatória exclusiva para o painel com pelo menos 24 caracteres.
 5. Instale a extensão/ferramenta de upload do LittleFS para a sua versão do Arduino IDE.
 6. Faça o upload da pasta `data` para o LittleFS.
 7. Faça o upload do firmware.
 8. Abra o Serial Monitor em 115200 baud.
 9. Pegue o IP mostrado pelo ESP32.
-10. Acesse o IP no navegador.
+10. Acesse o IP no navegador e informe o usuário `hydrocasa` e a senha do painel que você configurou.
+
+Use o ESP32 em uma rede local confiável, sem expor a porta HTTP à internet. Veja as instruções de [segurança e publicação na Vercel](../../docs/reset-security.md).
 
 ## Como o calendário funciona
 
@@ -58,7 +60,7 @@ A cada atualização:
 - o ESP32 envia os pulsos/litros atuais;
 - o navegador cria snapshots do dia;
 - o navegador organiza os dados por `AAAA-MM-DD`;
-- o snapshot também é enviado ao ESP32 e acrescentado em `/daily.csv`.
+- o navegador informa a data ao ESP32, que registra os volumes dos sensores em `/daily.csv` no máximo uma vez por minuto.
 
 ## Limitação importante
 
@@ -67,7 +69,7 @@ Se o navegador ficar totalmente fechado por muito tempo, ele não consegue regis
 ## Demonstração
 
 Antes da apresentação:
-- zere os contadores;
+- reinicie a placa para iniciar uma nova sessão de medição;
 - deixe o site aberto;
 - faça fluxos conhecidos em cada ramal;
 - mostre os litros em tempo real;
@@ -79,7 +81,7 @@ Antes da apresentação:
 
 ## Correções de medição, histórico e conexão
 
-Atualize o firmware (incluindo `FlowSample.h`) e os arquivos de `data/` juntos.
+Atualize o firmware, seus cabeçalhos e os arquivos de `data/` juntos.
 O painel atualizado exige `device_id` e `session_id` em `/api/live`; firmware
 antigo será tratado como resposta incompatível, sem registrar zeros fictícios.
 
@@ -87,7 +89,7 @@ antigo será tratado como resposta incompatível, sem registrar zeros fictícios
   com atualização a partir de 1 segundo, independentemente das consultas HTTP.
 - O volume diário acumula diferenças entre leituras. O limite de 250 snapshots
   afeta somente os pontos armazenados, não o total diário.
-- Reset e reinicialização mudam a sessão de contagem. O painel preserva os totais
+- A reinicialização muda a sessão de contagem. O painel preserva os totais
   observados e soma o volume observado na nova sessão quando ela pertence ao mesmo dia.
 - O navegador persiste total e última leitura juntos em `hydrocasa_ledger_v2`.
   Totais antigos são migrados como parciais; perdas causadas pela versão antiga
@@ -98,9 +100,9 @@ antigo será tratado como resposta incompatível, sem registrar zeros fictícios
 - Uma resposta válida de zero é uma leitura; ausência de dados aparece como `—`
   ou “Sem informação”. Falhas preservam a última leitura com indicação de horário.
 - As requisições têm timeout de 5 segundos. Uma nova consulta é agendada 2 segundos
-  após o ciclo anterior terminar. O reset aguarda a consulta em andamento.
+  após o ciclo anterior terminar.
 - Erros HTTP, respostas inválidas e falhas de gravação são informados. O firmware
-  responde HTTP 500 quando não consegue abrir ou escrever o snapshot no LittleFS.
+  informa quando não consegue abrir ou escrever o snapshot no LittleFS.
 
 ### Limitações que permanecem
 
@@ -108,7 +110,7 @@ Os contadores ainda ficam na RAM do ESP32. O consumo não observado antes de uma
 queda de energia pode ser perdido. O CSV ainda depende do navegador e não é
 importado automaticamente pelo painel. O histórico usa o relógio e o armazenamento
 do navegador; use uma aba para a coleta, pois não há coordenação entre abas ou
-sincronização entre dispositivos. Não há ainda rotação automática do CSV.
+sincronização entre dispositivos. O ESP32 mantém o CSV atual e a rotação anterior.
 
 ### Verificações de software
 
@@ -131,7 +133,6 @@ entre consulta e reset. Não substituem a compilação para a placa e os ensaios
 2. Passe um volume conhecido por cada ramal e confira litros e vazão; depois
    interrompa o fluxo e confirme que a vazão volta a zero sem apagar o volume.
 3. Mantenha a coleta por mais de 10 minutos e confirme que o total não diminui.
-4. Recarregue o navegador, zere os contadores e reinicie a placa separadamente;
-   confira que o histórico observado permanece e a nova sessão é reconhecida.
+4. Recarregue o navegador, reinicie a placa e confira que o histórico observado permanece e a nova sessão é reconhecida. Verifique que, antes de entrar no painel, a API exige as credenciais.
 5. Desconecte e reconecte a rede; confira a indicação de dados desatualizados
    e a retomada da coleta.

@@ -3,27 +3,11 @@
 'use strict';
 const KEY='hydrocasa:simulacao';
 const WEEK_KEY='hydrocasa:semana-demo';
+const DEFAULT_WEEK={version:1,auto:true,residents:3,days:7,values:[
+ [158,218],[160,250],[143,213],[155,225],[145,227],[185,243],[171,224]
+]};
 const $=id=>document.getElementById(id);
 const frame=$('simulatorFrame'),notice=$('demoNotice'),clear=$('demoClear');
-const demoInfoButton=document.createElement('button');
-demoInfoButton.type='button';demoInfoButton.id='demoInfoButton';demoInfoButton.className='demo-info-fab';
-demoInfoButton.setAttribute('aria-label','Aviso sobre dados simulados');demoInfoButton.setAttribute('aria-haspopup','dialog');demoInfoButton.title='Sobre os dados simulados';demoInfoButton.textContent='!';
-demoInfoButton.hidden=true;
-document.body.appendChild(demoInfoButton);
-const demoInfoOverlay=document.createElement('div');
-demoInfoOverlay.className='demo-info-overlay';demoInfoOverlay.hidden=true;
-demoInfoOverlay.innerHTML='<section class="demo-info-dialog" role="dialog" aria-modal="true" aria-labelledby="demoInfoTitle" aria-describedby="demoInfoDescription"><button type="button" class="demo-info-close" aria-label="Fechar aviso" title="Fechar">×</button><span class="demo-info-kicker">HYDROCASA · MODO DEMONSTRAÇÃO</span><h2 id="demoInfoTitle">Estes dados são simulados</h2><p id="demoInfoDescription">As informações exibidas neste momento são fictícias e servem apenas para demonstrar as funções do HydroCasa. Elas não representam o consumo real de uma residência.</p><div class="demo-info-note"><strong>Quer usar o HydroCasa na sua casa?</strong><p>Para acompanhar medições reais, é necessário conectar um ESP32 equipado com sensores de vazão instalados na tubulação e configurar o dispositivo para enviar as leituras ao painel. O ESP32 e o site precisam estar configurados para se comunicar pela rede; dependendo da hospedagem e do navegador, pode ser necessário ajustar a conexão local.</p></div><p class="demo-info-foot">Enquanto a demonstração estiver ativa, considere os números, gráficos e comparações como exemplos — não como medições reais.</p><button type="button" class="primary-btn demo-info-understood">Entendi</button></section>';
-document.body.appendChild(demoInfoOverlay);
-const demoInfoClose=demoInfoOverlay.querySelector('.demo-info-close'),demoInfoOk=demoInfoOverlay.querySelector('.demo-info-understood');
-let demoInfoActivated=false;
-let demoInfoReturnFocus=null;
-function closeDemoInfo(){demoInfoOverlay.hidden=true;document.body.classList.remove('demo-info-open');demoInfoReturnFocus?.focus?.();}
-function openDemoInfo(){demoInfoReturnFocus=document.activeElement;demoInfoOverlay.hidden=false;document.body.classList.add('demo-info-open');demoInfoClose?.focus();}
-demoInfoButton.addEventListener('click',openDemoInfo);
-demoInfoClose.addEventListener('click',closeDemoInfo);demoInfoOk.addEventListener('click',closeDemoInfo);
-demoInfoOverlay.addEventListener('click',event=>{if(event.target===demoInfoOverlay)closeDemoInfo();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!demoInfoOverlay.hidden){event.preventDefault();closeDemoInfo();}});
-
 const limits=[[1,10],[1,30],[1,4],[3,20],[7,365]];
 let simulation=null,autoSimulation=false,weekly=null,source='nenhuma',hadReal=false,prompted=false,dialog=null,blockedAfterClear=false,wasWeeklyDemo=false;
 const valid=v=>Array.isArray(v)&&v.length===5&&v.every((n,i)=>typeof n==='number'&&Number.isFinite(n)&&n>=limits[i][0]&&n<=limits[i][1])&&[7,30,365].includes(v[4]);
@@ -85,11 +69,14 @@ function update(){
  const real=hasRealHistory()||isRealOnline();
  const useDemo=!!(simulation||weekly)&&!real;
  source=real?'esp32':useDemo?'simulacao':'nenhuma';
- document.body.dataset.demoActive=useDemo?'true':'false';
- demoInfoButton.hidden=!(useDemo&&demoInfoActivated);
- if(!useDemo&&!demoInfoOverlay.hidden)closeDemoInfo();
- document.body.dataset.demoWeekly=useDemo&&!!weekly?'true':'false';
- notice.hidden=!useDemo;
+ const active=String(useDemo);
+ const sourceChanged=document.body.dataset.demoActive!==active;
+ if(sourceChanged)document.body.dataset.demoActive=active;
+ const weeklyActive=String(useDemo&&!!weekly);
+ if(document.body.dataset.demoWeekly!==weeklyActive)document.body.dataset.demoWeekly=weeklyActive;
+ const preset=String(useDemo&&weekly?.auto===true);
+ if(document.body.dataset.demoPreset!==preset)document.body.dataset.demoPreset=preset;
+ notice.hidden=!useDemo||!!weekly;
  const weekToday=weekly?.values?.[new Date().getDay()];
  const weekDaily=weekToday?weekToday[0]+weekToday[1]:0;
  const profile=demoProfile(weekly?.residents),referenceTotal=profile.residents*profile.reference;
@@ -135,17 +122,14 @@ function update(){
  drawWeeklyCalendar(real&&hasRealHistory()||real&&isRealOnline());
  if(!useDemo&&wasWeeklyDemo){for(const [id,item] of directOriginals){item.node.textContent=item.text;item.node.className=item.className;}wasWeeklyDemo=false;}
  if(useDemo&&weekly)wasWeeklyDemo=true;
+ if(sourceChanged)refreshDemoViews();
 }
 function store(v,auto=false){
  // Após o reset local, não repovoar automaticamente os painéis com o cenário padrão.
  let resetPendente=false;
  try{resetPendente=sessionStorage.getItem('hydrocasa:reset-local-pendente')==='1';}catch{}
- if(auto&&resetPendente)return;
- if(!auto&&resetPendente)try{sessionStorage.removeItem('hydrocasa:reset-local-pendente');}catch{}
- // A publicação inicial do simulador (valores padrão) não é uma escolha do usuário:
- // ela nunca substitui uma demonstração já configurada nem pede confirmação ao conectar.
- if(auto&&((simulation&&!autoSimulation)||weekly))return;
- demoInfoActivated=true;
+ if(auto||weekly?.auto)return;
+ if(resetPendente)try{sessionStorage.removeItem('hydrocasa:reset-local-pendente');}catch{}
  simulation=v;autoSimulation=auto;weekly=null;
  try{sessionStorage.setItem(KEY,JSON.stringify({version:1,v,auto}));sessionStorage.removeItem(WEEK_KEY);}catch{}
  update();
@@ -153,7 +137,10 @@ function store(v,auto=false){
 function erase(){
  simulation=null;autoSimulation=false;weekly=null;
  blockedAfterClear=true;
- try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(WEEK_KEY);}catch{}
+ try{
+  sessionStorage.removeItem(KEY);sessionStorage.removeItem(WEEK_KEY);
+  sessionStorage.setItem('hydrocasa:reset-local-pendente','1');
+ }catch{}
  update();
  frame?.contentWindow?.postMessage({type:'hydrocasa-demo-clear-inputs'},'*');
  const form=$('demoDataStudio');
@@ -181,11 +168,38 @@ function showDecision(){
 }
 try{const o=JSON.parse(sessionStorage.getItem(KEY)||'null');if(o?.version===1&&valid(o.v)){simulation=o.v;autoSimulation=o.auto===true;}}catch{}
 try{const o=JSON.parse(sessionStorage.getItem(WEEK_KEY)||'null');if(validWeekly(o))weekly=o;}catch{}
-function watch(){const real=hasRealHistory()||isRealOnline();if(real&&simulation&&autoSimulation&&!weekly){simulation=null;autoSimulation=false;try{sessionStorage.removeItem(KEY);}catch{}}if(real&&!hadReal&&(simulation||weekly)&&!prompted){let asked=false;try{asked=sessionStorage.getItem(KEY+':asked')==='1'}catch{}if(!asked)showDecision();}hadReal=real;update();}
+function refreshDemoViews(){
+ window.HydroInicio?.refresh();
+ window.dispatchEvent(new Event('hydrocasa:demo'));
+}
+function presetWeek(){
+ weekly=DEFAULT_WEEK;
+ simulation=null;
+ try{
+  sessionStorage.setItem(WEEK_KEY,JSON.stringify(weekly));
+  sessionStorage.removeItem(KEY);
+  sessionStorage.removeItem('hydrocasa:reset-local-pendente');
+ }catch{}
+ blockedAfterClear=false;
+}
+function watch(){
+ const real=hasRealHistory()||isRealOnline();
+ if(real&&weekly?.auto){weekly=null;try{sessionStorage.removeItem(WEEK_KEY);}catch{}}
+ if(real&&simulation&&autoSimulation&&!weekly){simulation=null;autoSimulation=false;try{sessionStorage.removeItem(KEY);}catch{}}
+ let reset=false;try{reset=sessionStorage.getItem('hydrocasa:reset-local-pendente')==='1';}catch{}
+ if(!real&&window.HydroApp?.state.demoMode&&!blockedAfterClear&&!reset&&!weekly&&(!simulation||autoSimulation))presetWeek();
+ if(real&&!hadReal&&(simulation||weekly)&&!prompted){let asked=false;try{asked=sessionStorage.getItem(KEY+':asked')==='1'}catch{}if(!asked)showDecision();}
+ hadReal=real;update();
+}
+$('overviewDemoButton')?.addEventListener('click',()=>{
+ if(hasRealHistory()||isRealOnline())return;
+ presetWeek();update();refreshDemoViews();
+});
 window.addEventListener('message',event=>{
  if(event.source!==frame?.contentWindow||event.origin!=='null'||!event.data||typeof event.data!=='object')return;
  if(event.data.type==='hydrocasa-demo-clear'){erase();return;}
- if(event.data.type!=='hydrocasa-demo-values'||!valid(event.data.v)||blockedAfterClear)return;
+ if(event.data.type!=='hydrocasa-demo-values'||!valid(event.data.v)||event.data.auto===true)return;
+ blockedAfterClear=false;
  // Dados hipotéticos não atravessam a fronteira do histórico real.
  store(event.data.v,event.data.auto===true);
 });
@@ -217,9 +231,9 @@ function applyWeek(){
    residentsInput.dispatchEvent(new Event('input',{bubbles:true}));
    householdForm.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
   }
-  demoInfoActivated=true;weekly=o;simulation=null;
+  weekly=o;simulation=null;
   try{sessionStorage.setItem(WEEK_KEY,JSON.stringify(o));sessionStorage.removeItem(KEY);}catch{}
-  blockedAfterClear=false;update();renderWeekSummary();showUpdatedPopup();
+  blockedAfterClear=false;update();refreshDemoViews();renderWeekSummary();showUpdatedPopup();
  }catch(e){const box=$('demoWeekSummary');if(box)box.textContent=e.message;}
 }
 $('demoApplyWeek')?.addEventListener('click',applyWeek);
@@ -305,7 +319,6 @@ document.addEventListener('click',event=>{
 const calendarGrid=$('calendarGrid');
 if(calendarGrid)new MutationObserver(()=>drawWeeklyCalendar(hasRealHistory()||isRealOnline())).observe(calendarGrid,{childList:true});
 
-frame?.addEventListener('load',()=>{blockedAfterClear=false;});
 new MutationObserver(watch).observe(document.body,{attributes:true,attributeFilter:['data-connection-state']});
 window.addEventListener('storage',watch);
 setInterval(watch,1500);

@@ -1,30 +1,40 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <link rel="icon" type="image/png" href="hydrocasa-symbol.png">
-  <link rel="apple-touch-icon" href="hydrocasa-symbol.png">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="HydroCasa: monitoramento inteligente do consumo de água em uma maquete residencial com ESP32 e dois sensores de vazão.">
-  <meta name="keywords" content="ESP32, consumo de água, sensor de vazão, LittleFS, casa inteligente, engenharia, IoT">
-  <meta name="author" content="Projeto HydroCasa">
-  <meta name="theme-color" content="#07101f">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoramento do consumo de água | HydroCasa</title>
+  <meta name="description" content="Acompanhe o consumo de água em litros, consulte o histórico e simule o gasto com banhos. Conheça o HydroCasa, projeto com ESP32 e sensores de vazão.">
+  <meta name="theme-color" content="#f4f7f7">
   <link rel="canonical" href="https://hydrocasa.vercel.app/">
+  <link rel="icon" type="image/png" href="hydrocasa-logo.png">
+  <link rel="apple-touch-icon" href="hydrocasa-symbol.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HydroCasa">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://hydrocasa.vercel.app/">
-  <meta property="og:image" content="https://hydrocasa.vercel.app/hydrocasa-og.svg">
+  <meta property="og:title" content="Monitoramento do consumo de água | HydroCasa">
+  <meta property="og:description" content="Acompanhe o consumo de água em litros, consulte o histórico e simule o gasto com banhos. Conheça o HydroCasa, projeto com ESP32 e sensores de vazão.">
+  <meta property="og:image" content="https://hydrocasa.vercel.app/hydrocasa-og.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="HydroCasa — Entenda o consumo. Valorize cada gota.">
+  <meta property="og:image:alt" content="HydroCasa, painel de monitoramento do consumo de água">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HydroCasa — Monitoramento Inteligente de Água">
-  <meta name="twitter:description" content="Entenda o consumo. Valorize cada gota.">
-  <meta name="twitter:image" content="https://hydrocasa.vercel.app/hydrocasa-og.svg">
-  <meta property="og:title" content="HydroCasa — Monitoramento Inteligente de Água">
-  <meta property="og:description" content="Painel interativo para visualizar vazão, consumo diário, calendário e alertas.">
-  <title>HydroCasa | Monitoramento Inteligente de Água</title>
+  <meta name="twitter:title" content="Monitoramento do consumo de água | HydroCasa">
+  <meta name="twitter:description" content="Acompanhe o consumo de água em litros, consulte o histórico e simule o gasto com banhos. Conheça o HydroCasa, projeto com ESP32 e sensores de vazão.">
+  <meta name="twitter:image" content="https://hydrocasa.vercel.app/hydrocasa-og.png">
+  <script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "HydroCasa",
+    "url": "https://hydrocasa.vercel.app/",
+    "description": "Acompanhe o consumo de água em litros, consulte o histórico e simule o gasto com banhos. Conheça o HydroCasa, projeto com ESP32 e sensores de vazão.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Navegador web",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true
+  }</script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mobile.css">
   <link rel="stylesheet" href="hero.css">
@@ -38,19 +48,22 @@
   <link rel="stylesheet" href="atividades.css">
   <link rel="stylesheet" href="inicio.css">
 </head>
-<body id="top" data-connection-state="carregando">
-  <div class="ambient ambient-a"></div>
-  <div class="ambient ambient-b"></div>
+<body class="hydro-app" id="top" data-connection-state="carregando">
+  <a class="skip-link" href="#dashboard-page" id="skipToContent">Ir para o conteúdo</a>
 
   <header class="topbar">
     <!-- Link nativo: retorna ao topo por mouse ou teclado, mesmo sem JavaScript. -->
     <a class="brand" href="#top" aria-label="HydroCasa — voltar ao topo" title="Voltar ao topo">
-      <span class="brand-logo" aria-hidden="true"><img src="hydrocasa-symbol.png" alt="" width="512" height="512"></span>
+      <span class="brand-logo" aria-hidden="true"><img src="hydrocasa-logo.png" alt="" width="112" height="112"></span>
       <div>
         <strong>HydroCasa</strong>
-        <span>Sistema de Monitoramento de Água</span>
       </div>
     </a>
+    <nav class="page-nav" aria-label="Menu principal">
+      <a href="?" data-page="dashboard" aria-current="page">Visão geral</a>
+      <a href="?pagina=consumo" data-page="consumption">Histórico</a>
+      <a href="simulador.html" data-page="simulator">Simulador</a>
+    </nav>
     <div class="header-actions">
       <span title="Estado da conexão com o ESP32; abra Sistema para verificar a rede." id="connectionBadge" class="badge offline" role="status" aria-live="polite" aria-atomic="true">◌ Conectando…</span>
       <button id="hydroProfileBtn" class="icon-btn" type="button" aria-label="Consultar perfil da residência" aria-haspopup="dialog" title="Perfil da residência"><span class="hydro-header-icon hydro-header-icon-profile" aria-hidden="true"></span></button>
@@ -58,116 +71,36 @@
     </div>
   </header>
 
-  <nav class="page-nav shell" aria-label="Páginas do HydroCasa"><a href="?" data-page="dashboard">Painel</a><a href="?pagina=consumo" data-page="consumption"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2"/></svg>Meu consumo</a><a href="?pagina=simulador" data-page="simulator">Simulador</a><a href="?pagina=sobre" data-page="about">Sobre nós</a><a href="?pagina=fontes" data-page="sources">Fontes e estudos</a></nav>
   <main class="shell" id="dashboard-page">
-    <section class="hydro-start" id="hydroInicio" aria-labelledby="hydroStartTitle">
-      <div class="hydro-start-heading">
-        <span class="eyebrow">COMECE POR AQUI · 3 ETAPAS</span>
-        <h1 id="hydroStartTitle">Seu primeiro acesso ao HydroCasa</h1>
-        <p>Este painel mostra o volume de água medido por sensores conectados a um ESP32. Primeiro, informe quantas pessoas moram na residência para personalizar as comparações; depois consulte as leituras e explore o histórico.</p>
+    <header class="overview-heading" id="overviewHeading">
+      <h1 id="overviewTitle" tabindex="-1">Consumo de água</h1>
+      <div class="overview-source-row">
+        <p id="overviewSource" class="overview-source" role="status">Aguardando leituras</p>
+        <button type="button" class="overview-demo-button" id="overviewDemoButton" hidden>Ver demonstração</button>
       </div>
-      <div class="hydro-start-steps" aria-label="Como começar">
-        <div><span class="hydro-step-num">01</span><strong>Informe os moradores</strong><p>Preencha o campo abaixo e salve o perfil. Essa informação ajusta a referência de comparação, sem modificar as medições.</p></div>
-        <div><span class="hydro-step-num">02</span><strong>Consulte os dados</strong><p>Em <b>Visão geral</b>, veja vazão e volume dos dois ramais. Sem conexão, os valores reais podem ficar indisponíveis.</p></div>
-        <div><span class="hydro-step-num">03</span><strong>Explore o consumo</strong><p>Use <b>Calendário</b> e <b>Meu consumo</b> para acompanhar registros; use <b>Simulador</b> apenas para testar hipóteses.</p></div>
-      </div>
-      <div class="hydro-start-profile" id="hydroStartProfile" aria-label="Configuração inicial da residência"></div>
-    </section>
-    <section class="hero hero-premium" aria-labelledby="hydroHeroTitle">
-      <div class="hero-intro">
-        <span class="eyebrow hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span> PROJETO ACADÊMICO · MONITORAMENTO DE ÁGUA</span>
-        <h1 id="hydroHeroTitle">Entenda o consumo.<br><em>Valorize cada gota.</em></h1>
-        <p class="hero-context">Acompanhe quanto de água a casa usa, com sensores instalados na tubulação e um ESP32 que envia as medições para este painel.</p><p class="hero-academic" id="heroAcademic">Projeto acadêmico · Engenharia</p>
-        <div class="hero-benefits" hidden aria-label="O que você encontra aqui">
-          <span><span aria-hidden="true">◈</span> Visão por ramal</span>
-          <span><span aria-hidden="true">◷</span> Histórico de consumo</span>
-          <span><span aria-hidden="true">↗</span> Análise contextual</span>
-        </div>
-        <div class="hero-actions">
-          <a class="hero-cta hero-cta-primary hero-about-link" href="?pagina=sobre">Sobre o projeto →</a><button type="button" class="hero-tour-button" id="heroTourButton">✦ Fazer tour guiado</button>
-        </div>
-        
-      </div>
-      <div class="hero-side">
-        <div class="hero-side-heading"><span class="hero-side-symbol" aria-hidden="true">◉</span><span>MONITORAMENTO HYDROCASA</span></div>
-        <div class="hero-watermark hero-logo-mark" aria-hidden="true"><img src="hydrocasa-symbol.png" alt="" width="512" height="512"></div>
-        <div class="hero-time">
-          <span>Horário do seu computador</span>
-          <strong id="clock">--:--:--</strong>
-          <small id="dateLabel">--/--/----</small>
-        </div>
-        <p class="hero-side-caption">A disponibilidade das leituras é indicada nos cartões do painel.</p>
-      </div>
-    </section>
+    </header>
+    <noscript><p>Ative o JavaScript para ver o painel interativo. O HydroCasa usa um ESP32 e sensores de vazão para medir o consumo de água em litros.</p></noscript>
+    <div id="overviewReadings"></div>
+    <details class="device-help" id="deviceHelp">
+      <summary>Como acessar meu HydroCasa</summary>
+      <p>Conecte seu celular ou computador à mesma rede Wi-Fi do ESP32. Abra o endereço mostrado no monitor serial do dispositivo e entre com as credenciais configuradas para o painel.</p>
+      <p>A versão pública mostra uma demonstração. As leituras reais aparecem ao abrir o painel no endereço do seu ESP32.</p>
+    </details>
   <div id="connectionNotice" class="connection-notice shell hero-connection-notice" role="status" aria-live="polite" aria-atomic="true" hidden>
     <span id="connectionNoticeText">Conectando à maquete…</span>
     <div class="connection-controls"><button id="retryConnection" type="button" class="ghost-btn" hidden>Tentar agora</button><details><summary>Como resolver</summary><p>Verifique a energia do ESP32, o Wi-Fi, se ambos estão na mesma rede e o endereço IP do equipamento. Em sites HTTPS, um dispositivo HTTP local pode ser bloqueado pelo navegador.</p></details></div>
   </div>
     <div id="demoNotice" class="demo-notice" hidden role="status" aria-live="polite"><span>◈ Demonstração: dados fictícios de banhos. Conecte o ESP32 para ver medições reais.</span><button type="button" id="demoClear">Limpar demonstração</button><button type="button" id="demoUseReal" hidden>Usar dados do ESP32 agora</button></div>
-  <section id="demoDataStudio" class="demo-data-studio glass-card" aria-labelledby="demoDataTitle">
-    <details id="demoDataDetails">
-      <summary><span><strong id="demoDataTitle">Personalizar dados demonstrativos</strong><small>Defina o consumo de cada dia da semana e visualize um histórico fictício.</small></span></summary>
-      <div class="demo-data-content">
-        <p class="demo-data-warning">Estes valores são apenas para demonstração. Eles não são enviados ao ESP32 nem gravados no histórico real do navegador.</p>
-        <div class="demo-data-options">
-          <label>Moradores <input id="demoResidents" type="number" min="1" max="100" step="1" value="3"></label>
-          <label>Período a exibir <select id="demoPeriod"><option value="1">1 dia</option><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="custom">Personalizado</option></select></label><label id="demoCustomPeriodWrap" hidden>Quantidade de dias <input id="demoCustomPeriod" type="number" min="1" max="366" step="1" value="14" inputmode="numeric"><small>Escolha de 1 a 366 dias.</small></label>
-        </div>
-        <div class="demo-week-table" role="group" aria-label="Consumo simulado por dia da semana">
-          <div class="demo-week-heading"><span>Dia</span><span>Ramal 1 (L)</span><span>Ramal 2 (L)</span></div>
-          <label><span>Segunda-feira</span><input data-demo-weekday="1" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="220" aria-label="Segunda-feira, consumo do ramal 1 em litros"><input data-demo-weekday="1" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="130" aria-label="Segunda-feira, consumo do ramal 2 em litros"></label>
-          <label><span>Terça-feira</span><input data-demo-weekday="2" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="250" aria-label="Terça-feira, consumo do ramal 1 em litros"><input data-demo-weekday="2" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="140" aria-label="Terça-feira, consumo do ramal 2 em litros"></label>
-          <label><span>Quarta-feira</span><input data-demo-weekday="3" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="210" aria-label="Quarta-feira, consumo do ramal 1 em litros"><input data-demo-weekday="3" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="160" aria-label="Quarta-feira, consumo do ramal 2 em litros"></label>
-          <label><span>Quinta-feira</span><input data-demo-weekday="4" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="240" aria-label="Quinta-feira, consumo do ramal 1 em litros"><input data-demo-weekday="4" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="150" aria-label="Quinta-feira, consumo do ramal 2 em litros"></label>
-          <label><span>Sexta-feira</span><input data-demo-weekday="5" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="280" aria-label="Sexta-feira, consumo do ramal 1 em litros"><input data-demo-weekday="5" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="180" aria-label="Sexta-feira, consumo do ramal 2 em litros"></label>
-          <label><span>Sábado</span><input data-demo-weekday="6" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="350" aria-label="Sábado, consumo do ramal 1 em litros"><input data-demo-weekday="6" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="230" aria-label="Sábado, consumo do ramal 2 em litros"></label>
-          <label><span>Domingo</span><input data-demo-weekday="0" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="300" aria-label="Domingo, consumo do ramal 1 em litros"><input data-demo-weekday="0" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="200" aria-label="Domingo, consumo do ramal 2 em litros"></label>
-        </div>
-        <div id="demoWeekSummary" class="demo-week-summary" aria-live="polite">Configure os valores e aplique para visualizar a demonstração.</div>
-        <div class="demo-data-actions"><button id="demoApplyWeek" class="primary-btn" type="button">Aplicar dados simulados</button><button id="demoClearWeek" class="ghost-btn" type="button">Limpar dados simulados</button></div>
-        <p class="demo-data-footnote">O padrão semanal é repetido no período escolhido. Os dias aparecem identificados como demonstração e nunca substituem medições reais.</p>
-      </div>
-    </details>
-  </section>
-  <div class="tour-launch-wrap shell tour-inline-access" id="tourLaunchWrap" hidden><button id="openHydroTour" class="tour-launch" type="button" aria-haspopup="dialog"><span aria-hidden="true">✦</span> Conhecer o HydroCasa</button></div>
-    <div class="dashboard-shortcuts-area"><span class="eyebrow">MAIS OPÇÕES</span><p>Calendário, detalhes, justificar consumo e configurações.</p>    <nav class="tabs dashboard-shortcuts" aria-label="Seções do painel">
-      <button class="tab active" data-panel="dashboard">Visão geral</button>
-      <button class="tab" data-panel="calendar">Calendário</button>
-      <button class="tab" data-panel="analysis">Detalhes</button>
-      <button class="tab" data-panel="activities">Justificar consumo</button>
-      <button class="tab" data-panel="settings">Sistema</button>
-    </nav></div>
-
-    <section class="getting-started" aria-labelledby="gettingStartedTitle">
-      <div class="getting-started-heading"><div><span class="eyebrow">PRIMEIROS PASSOS</span><h2 id="gettingStartedTitle">Como usar seu painel</h2><p>Três passos para entender as informações da sua casa.</p></div><a href="?pagina=fontes" class="getting-started-help">Entenda as referências ↗</a></div>
-      <ol class="getting-started-steps">
-        <li><span class="getting-started-number" aria-hidden="true">01</span><div><strong>Configure sua residência</strong><p>Informe os moradores e confirme quais pontos os sensores monitoram.</p><a href="#personalizar" id="guideConfigureProfile">Personalizar →</a></div></li>
-        <li><span class="getting-started-number" aria-hidden="true">02</span><div><strong>Consulte as medições</strong><p>Veja os volumes disponíveis. Se estiver offline, aguarde dados reais.</p></div></li>
-        <li><span class="getting-started-number" aria-hidden="true">03</span><div><strong>Entenda seus hábitos</strong><p>Use o calendário e registre atividades para contextualizar o consumo.</p><button type="button" class="getting-started-action" id="guideOpenCalendar">Abrir calendário →</button></div></li>
-      </ol>
-    </section>
-    <section class="glass-card household-card" aria-labelledby="householdTitle">
-      <div class="card-head"><div><span class="eyebrow">PERFIL DA RESIDÊNCIA</span><h2 id="householdTitle">Quantas pessoas moram aqui?</h2><p>O perfil ajusta a comparação. As medições dos sensores continuam iguais.</p></div></div>
-      <form id="householdForm">
-        <div class="household-controls"><label for="residentsInput" class="icon-label"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M17 15a5 5 0 0 1 4 5"/></svg>Moradores</label><div class="stepper"><button type="button" id="residentsMinus" aria-label="Diminuir moradores">−</button><input id="residentsInput" type="number" min="1" max="100" step="1" required inputmode="numeric" placeholder="Ex.: 4"><button type="button" id="residentsPlus" aria-label="Aumentar moradores">+</button></div></div>
-        <details class="profile-details"><summary>Referência, abrangência e nomes dos ramais</summary>
-          <div class="form-grid">
-            <label>Referência por pessoa<select id="referenceMode"><option value="snis">SNIS 2020 — média histórica nacional</option><option value="user">Personalizada — hipótese do usuário</option></select></label>
-            <label>Referência (m³/pessoa/dia)<input id="referenceM3" type="number" min="0.000001" max="10" step="any" value="0.1521" required></label>
-            <label>Faixa de comparação (±%)<input id="toleranceInput" type="number" min="0" max="50" step="any" value="10" required><small>Margem ajustável do projeto.</small></label>
-            <label>O que os sensores cobrem?<select id="scopeInput"><option value="branches">Somente os ramais da maquete</option><option value="whole">Toda a residência, sem dupla contagem</option></select><small>Selecione toda a residência apenas se a instalação medir todos os usos.</small></label>
-            <label>Nome do ramal 01<input id="ramal1Input" maxlength="32" value="Ramal 01" required></label>
-            <label>Nome do ramal 02<input id="ramal2Input" maxlength="32" value="Ramal 02" required></label>
-          </div>
-        </details>
-        <!-- A confirmação fica junto da ação final; avisos do dia permanecem separados. -->
-        <div class="profile-actions"><button class="primary-btn" type="submit">Aplicar perfil</button><p id="profileMessage" role="status"></p></div>
-        <p id="profileDayNotice" class="muted-note" hidden></p>
-      </form>
-      <div id="householdSource" class="source-inline" hidden></div>
-      <p class="muted-note">Configuração salva neste navegador. Ao aplicar um novo perfil, o dia atual passa a ser comparado com ele; os volumes medidos e os dias anteriores não mudam.</p>
-    </section>
-
+  <div class="tour-launch-wrap shell tour-inline-access" id="tourLaunchWrap" hidden><button id="openHydroTour" class="tour-launch" type="button" aria-haspopup="dialog">Tour pelo painel</button></div>
+    <div class="dashboard-shortcuts-area">
+      <nav class="tabs dashboard-shortcuts" aria-label="Seções do painel">
+        <button type="button" class="tab active" data-panel="dashboard">Resumo</button>
+        <button type="button" class="tab" data-panel="calendar">Calendário</button>
+        <button type="button" class="tab" data-panel="analysis">Detalhes</button>
+        <button type="button" class="tab" data-panel="activities">Registrar atividade</button>
+        <button type="button" class="tab" data-panel="settings">Configurações</button>
+      </nav>
+    </div>
     <section class="consumption-status-card" id="consumptionStatusCard" data-status="unknown" aria-labelledby="consumptionStatusTitle">
       <span class="consumption-status-icon" id="consumptionStatusIcon" aria-hidden="true">—</span>
       <div class="consumption-status-copy">
@@ -309,8 +242,57 @@
         <article class="glass-card setting-card"><span data-ajuda="É o endereço do ESP32 na rede Wi-Fi. Para abrir o painel em outro aparelho, conecte-o ao mesmo Wi-Fi (2,4 GHz) e digite http:// seguido deste endereço no navegador. Se aparecer “Detectando…”, o ESP32 ainda não respondeu: confira se está ligado e no Wi-Fi certo.">Conectividade</span><strong id="ipInfo">Detectando...</strong></article>
         <article class="glass-card setting-card"><span data-ajuda="O sensor gera pulsos elétricos conforme a água passa. No modelo YF-S201, cerca de 450 pulsos equivalem a 1 litro, mas cada sensor varia. Para calibrar: passe exatamente 1 litro (uma garrafa medida) e veja quanto o painel marcou. Se marcar, por exemplo, 0,8 L, o fator deve ser ajustado no firmware (HydroCasa.ino).">Calibração</span><strong id="calibrationInfo">450 pulsos/L</strong></article>
         <article class="glass-card setting-card"><span data-ajuda="O ESP32 guarda os contadores de água. O histórico, o perfil, os preços e as atividades ficam salvos neste navegador. Outro navegador ou celular começa sem esse histórico. “Zerar dados deste navegador” apaga só o que está aqui; o ESP32 continua contando.">Onde os dados ficam</span><strong>ESP32 + este navegador</strong></article>
-        <article class="glass-card setting-card"><span>Manutenção</span><strong>Modo técnico</strong><p>O reset remoto está desabilitado até que o ESP32 exija autenticação no próprio dispositivo.</p><details class="technical-area"><summary>Orientações para administradores</summary><p>O firmware deve exigir autorização em <code>/api/reset</code>. Não coloque PIN nem token no código da página. Consulte a documentação de segurança do repositório.</p></details></article>
+        <article class="glass-card setting-card"><span>Manutenção</span><strong>Modo técnico</strong><p>O firmware não permite zerar os contadores pela rede. A limpeza abaixo afeta somente os dados salvos neste navegador.</p></article>
       </div>
+  <section id="demoDataStudio" class="demo-data-studio glass-card" aria-labelledby="demoDataTitle">
+    <details id="demoDataDetails">
+      <summary><span><strong id="demoDataTitle">Personalizar dados demonstrativos</strong><small>Defina o consumo de cada dia da semana e visualize um histórico fictício.</small></span></summary>
+      <div class="demo-data-content">
+        <p class="demo-data-warning">Estes valores são apenas para demonstração. Eles não são enviados ao ESP32 nem gravados no histórico real do navegador.</p>
+        <div class="demo-data-options">
+          <label>Moradores <input id="demoResidents" type="number" min="1" max="100" step="1" value="3"></label>
+          <label>Período a exibir <select id="demoPeriod"><option value="1">1 dia</option><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="custom">Personalizado</option></select></label><label id="demoCustomPeriodWrap" hidden>Quantidade de dias <input id="demoCustomPeriod" type="number" min="1" max="366" step="1" value="14" inputmode="numeric"><small>Escolha de 1 a 366 dias.</small></label>
+        </div>
+        <div class="demo-week-table" role="group" aria-label="Consumo simulado por dia da semana">
+          <div class="demo-week-heading"><span>Dia</span><span>Ramal 1 (L)</span><span>Ramal 2 (L)</span></div>
+          <label><span>Segunda-feira</span><input data-demo-weekday="1" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="220" aria-label="Segunda-feira, consumo do ramal 1 em litros"><input data-demo-weekday="1" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="130" aria-label="Segunda-feira, consumo do ramal 2 em litros"></label>
+          <label><span>Terça-feira</span><input data-demo-weekday="2" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="250" aria-label="Terça-feira, consumo do ramal 1 em litros"><input data-demo-weekday="2" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="140" aria-label="Terça-feira, consumo do ramal 2 em litros"></label>
+          <label><span>Quarta-feira</span><input data-demo-weekday="3" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="210" aria-label="Quarta-feira, consumo do ramal 1 em litros"><input data-demo-weekday="3" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="160" aria-label="Quarta-feira, consumo do ramal 2 em litros"></label>
+          <label><span>Quinta-feira</span><input data-demo-weekday="4" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="240" aria-label="Quinta-feira, consumo do ramal 1 em litros"><input data-demo-weekday="4" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="150" aria-label="Quinta-feira, consumo do ramal 2 em litros"></label>
+          <label><span>Sexta-feira</span><input data-demo-weekday="5" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="280" aria-label="Sexta-feira, consumo do ramal 1 em litros"><input data-demo-weekday="5" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="180" aria-label="Sexta-feira, consumo do ramal 2 em litros"></label>
+          <label><span>Sábado</span><input data-demo-weekday="6" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="350" aria-label="Sábado, consumo do ramal 1 em litros"><input data-demo-weekday="6" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="230" aria-label="Sábado, consumo do ramal 2 em litros"></label>
+          <label><span>Domingo</span><input data-demo-weekday="0" data-demo-ramal="1" type="number" min="0" max="100000" step="10" value="300" aria-label="Domingo, consumo do ramal 1 em litros"><input data-demo-weekday="0" data-demo-ramal="2" type="number" min="0" max="100000" step="10" value="200" aria-label="Domingo, consumo do ramal 2 em litros"></label>
+        </div>
+        <div id="demoWeekSummary" class="demo-week-summary" aria-live="polite">Configure os valores e aplique para visualizar a demonstração.</div>
+        <div class="demo-data-actions"><button id="demoApplyWeek" class="primary-btn" type="button">Aplicar dados simulados</button><button id="demoClearWeek" class="ghost-btn" type="button">Limpar dados simulados</button></div>
+        <p class="demo-data-footnote">O padrão semanal é repetido no período escolhido. Os dias aparecem identificados como demonstração e nunca substituem medições reais.</p>
+      </div>
+    </details>
+  </section>
+      <details class="ux-personalize" id="personalizar">
+        <summary>Referência de consumo e pontos monitorados</summary>
+        <section class="glass-card household-card" aria-labelledby="householdTitle">
+      <div class="card-head"><div><span class="eyebrow">PERFIL DA RESIDÊNCIA</span><h2 id="householdTitle">Quantas pessoas moram aqui?</h2><p>O perfil ajusta a comparação. As medições dos sensores continuam iguais.</p></div></div>
+      <form id="householdForm">
+        <div class="household-controls"><label for="residentsInput" class="icon-label"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M17 15a5 5 0 0 1 4 5"/></svg>Moradores</label><div class="stepper"><button type="button" id="residentsMinus" aria-label="Diminuir moradores">−</button><input id="residentsInput" type="number" min="1" max="100" step="1" required inputmode="numeric" placeholder="Ex.: 4"><button type="button" id="residentsPlus" aria-label="Aumentar moradores">+</button></div></div>
+        <details class="profile-details"><summary>Referência, abrangência e nomes dos ramais</summary>
+          <div class="form-grid">
+            <label>Referência por pessoa<select id="referenceMode"><option value="snis">SNIS 2020 — média histórica nacional</option><option value="user">Personalizada — hipótese do usuário</option></select></label>
+            <label>Referência (m³/pessoa/dia)<input id="referenceM3" type="number" min="0.000001" max="10" step="any" value="0.1521" required></label>
+            <label>Faixa de comparação (±%)<input id="toleranceInput" type="number" min="0" max="50" step="any" value="10" required><small>Margem ajustável do projeto.</small></label>
+            <label>O que os sensores cobrem?<select id="scopeInput"><option value="branches">Somente os ramais da maquete</option><option value="whole">Toda a residência, sem dupla contagem</option></select><small>Selecione toda a residência apenas se a instalação medir todos os usos.</small></label>
+            <label>Nome do ramal 01<input id="ramal1Input" maxlength="32" value="Ramal 01" required></label>
+            <label>Nome do ramal 02<input id="ramal2Input" maxlength="32" value="Ramal 02" required></label>
+          </div>
+        </details>
+        <!-- A confirmação fica junto da ação final; avisos do dia permanecem separados. -->
+        <div class="profile-actions"><button class="primary-btn" type="submit">Aplicar perfil</button><p id="profileMessage" role="status"></p></div>
+        <p id="profileDayNotice" class="muted-note" hidden></p>
+      </form>
+      <div id="householdSource" class="source-inline" hidden></div>
+      <p class="muted-note">Configuração salva neste navegador. Ao aplicar um novo perfil, o dia atual passa a ser comparado com ele; os volumes medidos e os dias anteriores não mudam.</p>
+    </section>
+      </details>
       <article class="glass-card hydro-reset-card" aria-labelledby="hydroResetTitle">
         <div>
           <span class="eyebrow">MANUTENÇÃO DO NAVEGADOR</span>
@@ -322,6 +304,12 @@
       </article>
       <article class="glass-card report-card"><h3>Entenda os dados</h3><p>Confira as fontes e limitações da análise.</p><div id="methodologyContent"></div><a href="?pagina=fontes#limitations">Fontes e metodologia →</a></article>
     </section>
+      <section class="overview-about" id="como-funciona" aria-labelledby="overviewAboutTitle">
+      <h2 id="overviewAboutTitle">Como o HydroCasa mede o consumo</h2>
+      <p>Dois sensores de vazão medem a passagem de água na tubulação. O ESP32 converte os pulsos dos sensores em litros e envia as leituras ao painel. O histórico ajuda a perceber em quais horários e pontos da casa houve mais consumo.</p>
+      <p>Use o <a href="simulador.html" data-page="simulator">simulador de consumo de água no banho</a> para estimar em litros o efeito de mudar a duração ou a vazão do banho. O simulador usa valores informados por você.</p>
+      <a href="?pagina=sobre" data-page="about">Conheça o projeto acadêmico</a>
+    </section>
   </main>
 
 
@@ -330,9 +318,10 @@
   <!-- Página interna: mantém o painel montado para não interromper sua coleta.
        O endereço usa a rota existente; não requer alterações no firmware. -->
   <main class="shell consumption-page" id="consumption-page" hidden>
-    <header class="section-heading"><div><span class="eyebrow">HISTÓRICO DA RESIDÊNCIA</span><h1 tabindex="-1" id="consumptionTitle" data-ajuda="O histórico fica salvo neste navegador. O painel registra as medições enquanto está aberto; se o site ficou fechado ou o ESP32 sem conexão, o dia aparece como parcial e o total pode estar abaixo do real. Dias sem medição não significam consumo zero. Dias simulados (demonstração) aparecem marcados e nunca substituem medições reais.">Meu consumo</h1><p>Seu histórico dia a dia, em litros e em reais.</p></div><button class="secondary-btn" id="refreshConsumption" type="button">Atualizar histórico</button></header>
+    <header class="section-heading"><div><span class="eyebrow">HISTÓRICO DA RESIDÊNCIA</span><h1 tabindex="-1" id="consumptionTitle" data-ajuda="O histórico fica salvo neste navegador. O painel registra as medições enquanto está aberto; se o site ficou fechado ou o ESP32 sem conexão, o dia aparece como parcial e o total pode estar abaixo do real. Dias sem medição não significam consumo zero. Dias simulados (demonstração) aparecem marcados e nunca substituem medições reais.">Histórico de consumo</h1><p>Seu histórico dia a dia, em litros e em reais.</p></div><button class="secondary-btn" id="refreshConsumption" type="button">Atualizar histórico</button></header>
         <section class="glass-card" aria-label="Filtros do histórico">
-      <form id="historyFilters" class="history-filters">
+      <a class="history-calendar-link" href="?#calendario" data-page="dashboard">Abrir calendário</a>
+    <form id="historyFilters" class="history-filters">
         <label>Período<select id="historyPeriod"><option value="today">Hoje</option><option value="week" selected>Últimos 7 dias</option><option value="month">Este mês</option><option value="demo">Período da demonstração</option><option value="custom">Personalizado</option></select></label>
         <label>De<input type="date" id="historyFrom" required></label><label>Até<input type="date" id="historyTo" required></label>
         <button class="primary-btn" type="submit">Consultar período</button>
@@ -350,9 +339,9 @@
   </main>
 
 
-<main class="shell simulator-embed-page" id="simulator-page" hidden aria-labelledby="simulatorFrameTitle"><h1 id="simulatorFrameTitle" class="sim-visually-hidden" tabindex="-1">Simulador interativo</h1><iframe id="simulatorFrame" title="Simulador de consumo de água — dados exclusivamente hipotéticos" src="simulador.html" sandbox="allow-scripts" loading="eager" referrerpolicy="no-referrer"></iframe><script id="simulatorThemeBridge">
+<main class="shell simulator-embed-page" id="simulator-page" hidden aria-labelledby="simulatorFrameTitle"><h1 id="simulatorFrameTitle" class="sim-visually-hidden" tabindex="-1">Simulador de consumo de água</h1><iframe id="simulatorFrame" title="Simulador de consumo de água — dados exclusivamente hipotéticos" data-src="simulador.html" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><script id="simulatorThemeBridge">
 (()=>{const frame=document.getElementById('simulatorFrame');const send=()=>{if(frame.contentWindow)frame.contentWindow.postMessage({type:'hydrocasa-simulator-theme',dark:document.body.classList.contains('dark')},'*')};frame.addEventListener('load',send);new MutationObserver(send).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('message',event=>{if(event.source!==frame.contentWindow||event.origin!=='null'||event.data?.type!=='hydrocasa-simulator-height')return;const height=event.data.height;if(Number.isInteger(height)&&height>=200&&height<=6000)frame.style.height=height+'px';});})();
-</script><p class="sim-isolation-note">Os valores deste simulador podem aparecer como demonstração no Painel, mas nunca são registrados como medições reais.</p></main>
+</script><p class="sim-isolation-note">As estimativas do simulador ficam separadas das medições reais.</p></main>
   <!-- Conteúdo institucional baseado no README; objetivos futuros não são resultados comprovados. -->
   <main class="shell about-page" id="about-page" hidden aria-labelledby="aboutTitle">
     <!-- Abertura institucional: benefício primeiro, ilustração conceitual sem dados simulados como reais. -->
@@ -366,7 +355,7 @@
       </div>
       <!-- Imagem conceitual do dispositivo HydroCasa; animação original preservada. -->
       <figure class="about-logo-visual">
-        <img src="https://raw.githubusercontent.com/medeirosfreitasfrederico-art/HydroCasa/main/HydroCasa_ESP32_LittleFS1.0.0-20261001T112649Z-1-001/HydroCasa_ESP32_LittleFS1.0.0/Produto%20HydroCasa.jpeg" alt="Representação do dispositivo HydroCasa instalado na tubulação de água" width="2048" height="1529" decoding="async">
+        <img src="https://raw.githubusercontent.com/medeirosfreitasfrederico-art/HydroCasa/main/HydroCasa_ESP32_LittleFS1.0.0-20261001T112649Z-1-001/HydroCasa_ESP32_LittleFS1.0.0/Produto%20HydroCasa.jpeg" loading="lazy" alt="Representação do dispositivo HydroCasa instalado na tubulação de água" width="2048" height="1529" decoding="async">
       </figure>
     </header>
     <nav class="about-index" aria-label="Nesta página"><a href="#aboutPurpose">Propósito</a><a href="#aboutHow">Funcionamento</a><a href="?pagina=fontes">Pesquisas</a><a href="#aboutTeam">Equipe</a><a href="#aboutFaq">Dúvidas</a></nav>
@@ -399,14 +388,17 @@
 
   <footer class="hydro-site-footer" id="hydroSiteFooter" aria-label="Rodapé do HydroCasa">
     <div class="hydro-footer-content">
-      <img class="hydro-footer-logo" src="hydrocasa-symbol.png" alt="Logo HydroCasa" width="56" height="56" loading="eager">
+      <img class="hydro-footer-logo" src="hydrocasa-logo.png" alt="" width="56" height="56" loading="lazy">
       <div class="hydro-footer-copy">
         <strong>HydroCasa</strong>
-        <span>Monitoramento inteligente de água</span>
+        <span>Monitoramento de água</span>
       </div>
+      <nav class="footer-links" aria-label="Projeto e referências">
+        <a href="?pagina=sobre" data-page="about">Sobre o projeto</a>
+        <a href="?pagina=fontes" data-page="sources">Fontes e metodologia</a>
+      </nav>
     </div>
   </footer>
-  <script>document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('guideOpenCalendar');if(b)b.addEventListener('click',()=>{document.querySelector('.tab[data-panel="calendar"]')?.click();document.querySelector('.tabs')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});});</script>
   <script>
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape')document.querySelectorAll('.info-tip[open]').forEach(el=>el.open=false);
@@ -455,8 +447,8 @@ document.addEventListener('click',event=>{
     }
     let saved={},selected=null,activeDays=[],viewHistory={},userChangedHistoryFilter=false;
     const DEMO_WEEK_KEY='hydrocasa:semana-demo';
-    function readDemoHistory(realHistory={}){try{const o=JSON.parse(sessionStorage.getItem(DEMO_WEEK_KEY)||'null');if(!o||o.version!==1||!Number.isInteger(o.residents)||o.residents<1||o.residents>100||!Number.isInteger(o.days)||o.days<1||o.days>366||!Array.isArray(o.values)||o.values.length!==7||o.values.some(row=>!Array.isArray(row)||row.length!==2||row.some(v=>!Number.isFinite(v)||v<0||v>100000)))return {};const mode=q('referenceMode')?.value||'snis',referenceLiters=mode==='user'?Number(q('referenceM3')?.value)*1000:152.1,tolerance=Number(q('toleranceInput')?.value??10);const profile=M.maybeProfile({residents:o.residents,referenceMode:mode,referenceLiters,tolerance:Number.isFinite(tolerance)?tolerance:10,scope:'branches',ramal1:q('ramal1Input')?.value||'Ramal 01',ramal2:q('ramal2Input')?.value||'Ramal 02'});const rows={},today=new Date();today.setHours(12,0,0,0);for(let age=0;age<o.days;age++){const d=new Date(today);d.setDate(d.getDate()-age);const day=dateKey(d),real=realHistory[day];if(real&&real.readings>0)continue;const values=o.values[d.getDay()];rows[day]={total1:values[0],total2:values[1],readings:1,partial:false,snapshots:[],profile,profileMixed:false,demo:true};}return rows;}catch{return {};}}
-    function hasDemoHistory(){try{const o=JSON.parse(sessionStorage.getItem(DEMO_WEEK_KEY)||'null');return !!(o&&o.version===1&&Number.isInteger(o.days)&&o.days>=1&&o.days<=366);}catch{return false;}}
+    function readDemoHistory(realHistory={}){if(document.body.dataset.demoWeekly!=='true')return {};try{const o=JSON.parse(sessionStorage.getItem(DEMO_WEEK_KEY)||'null');if(!o||o.version!==1||!Number.isInteger(o.residents)||o.residents<1||o.residents>100||!Number.isInteger(o.days)||o.days<1||o.days>366||!Array.isArray(o.values)||o.values.length!==7||o.values.some(row=>!Array.isArray(row)||row.length!==2||row.some(v=>!Number.isFinite(v)||v<0||v>100000)))return {};const mode=q('referenceMode')?.value||'snis',referenceLiters=mode==='user'?Number(q('referenceM3')?.value)*1000:152.1,tolerance=Number(q('toleranceInput')?.value??10);const profile=M.maybeProfile({residents:o.residents,referenceMode:mode,referenceLiters,tolerance:Number.isFinite(tolerance)?tolerance:10,scope:'branches',ramal1:q('ramal1Input')?.value||'Ramal 01',ramal2:q('ramal2Input')?.value||'Ramal 02'});const rows={},today=new Date();today.setHours(12,0,0,0);for(let age=0;age<o.days;age++){const d=new Date(today);d.setDate(d.getDate()-age);const day=dateKey(d),real=realHistory[day];if(real&&real.readings>0)continue;const values=o.values[d.getDay()];rows[day]={total1:values[0],total2:values[1],readings:1,partial:false,snapshots:[],profile,profileMixed:false,demo:true};}return rows;}catch{return {};}}
+    function hasDemoHistory(){if(document.body.dataset.demoWeekly!=='true')return false;try{const o=JSON.parse(sessionStorage.getItem(DEMO_WEEK_KEY)||'null');return !!(o&&o.version===1&&Number.isInteger(o.days)&&o.days>=1&&o.days<=366);}catch{return false;}}
     function readHistory(){
       const raw=localStorage.getItem('hydrocasa_ledger_v2');
       if(!raw)return {history:{},activityRecords:{}};
@@ -485,7 +477,10 @@ document.addEventListener('click',event=>{
       const exp=p.residents*p.referenceLiters,t=h.total1+h.total2,lv=F&&exp>0?F.spendingLevel((t/exp-1)*100,p.tolerance):null;
       return {p,exp,id:lv?lv.id:null,label:lv?lv.label:''};
     }
-    function names(){const p=M.maybeProfile(saved.household)||M.defaults;return [p.ramal1,p.ramal2];}
+    function names(){
+      if(document.body.dataset.demoPreset==='true')return ['Cozinha','Banheiro'];
+      const p=M.maybeProfile(saved.household)||M.defaults;return [p.ramal1,p.ramal2];
+    }
     function showDay(day,focus=false){
       const h=viewHistory[day]||saved.history[day];if(!h)return;
       selected=day;q('historyDayDetails').hidden=false;
@@ -549,19 +544,31 @@ document.addEventListener('click',event=>{
       const param=new URLSearchParams(location.search).get('pagina');
       const page=param==='consumo'?'consumption':param==='simulador'?'simulator':param==='sobre'?'about':param==='fontes'?'sources':'dashboard';
       ['dashboard','consumption','simulator','about','sources'].forEach(id=>q(id+'-page').hidden=id!==page);
-      q('tourLaunchWrap').hidden=page!=='dashboard';
-      document.querySelectorAll('[data-page]').forEach(link=>{if(link.dataset.page===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-      document.title=page==='about'?'Sobre nós | HydroCasa':page==='consumption'?'Meu consumo | HydroCasa':page==='simulator'?'Simulador | HydroCasa':page==='sources'?'Fontes e estudos | HydroCasa':'HydroCasa | Monitoramento Inteligente de Água';
+      document.body.dataset.page=page;
+      document.querySelectorAll('.page-nav [data-page], .footer-links [data-page]').forEach(link=>{if(link.dataset.page===page)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+      document.title=page==='about'?'Sobre o projeto | HydroCasa':page==='consumption'?'Histórico de consumo de água | HydroCasa':page==='simulator'?'Simulador de consumo de água no banho | HydroCasa':page==='sources'?'Fontes e metodologia | HydroCasa':'Monitoramento do consumo de água | HydroCasa';
+      q('skipToContent').href='#'+page+'-page';
       if(page==='consumption'){if(hasDemoHistory()&&!userChangedHistoryFilter&&q('historyPeriod').value==='week'){q('historyPeriod').value='demo';presets();}render();if(focus)q('consumptionTitle').focus();}
       else if(page==='about'){if(focus)q('aboutTitle').focus();}
-      else if(page==='simulator'){if(focus)q('simulatorFrameTitle').focus();}
+      else if(page==='simulator'){
+        const frame=q('simulatorFrame');if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
+        if(focus)q('simulatorFrameTitle').focus();
+      }
       else if(page==='sources'){if(focus)q('sourcesTitle').focus();}
-      else window.dispatchEvent(new Event('resize'));
+      else {
+        window.dispatchEvent(new Event('hydrocasa:overview'));
+        window.dispatchEvent(new Event('resize'));
+        if(focus&&!location.hash)q('overviewTitle').focus();
+      }
     }
-    document.querySelectorAll('[data-page]').forEach(link=>link.addEventListener('click',e=>{
-      if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-      e.preventDefault();history.pushState(null,'',link.href);route(true);window.scrollTo({top:0,behavior:'instant'});
-    }));
+    document.addEventListener('click',e=>{
+      const link=e.target.closest('a[data-page]');
+      if(!link||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      history.pushState(null,'',link.dataset.page==='simulator'?'?pagina=simulador':link.href);
+      route(true);
+      if(!location.hash)window.scrollTo({top:0,behavior:'instant'});
+    });
     window.addEventListener('popstate',()=>route(true));
     q('historyFilters').addEventListener('submit',e=>{e.preventDefault();render();});
     q('historyPeriod').addEventListener('change',()=>{userChangedHistoryFilter=true;presets();render();});
@@ -570,6 +577,13 @@ document.addEventListener('click',event=>{
     // Justificar a partir do histórico: volta ao Painel com o assistente já no dia escolhido.
     q('historyDayBody').addEventListener('click',e=>{const b=e.target.closest('[data-justify-day]');if(!b)return;history.pushState(null,'','?');route();window.HydroAtividades?.open(b.dataset.justifyDay);});
     q('refreshConsumption').addEventListener('click',render);
+    window.addEventListener('hydrocasa:demo',()=>{
+      if(q('consumption-page').hidden)return;
+      const period=q('historyPeriod'),demo=hasDemoHistory();
+      if(!userChangedHistoryFilter&&demo&&period.value==='week')period.value='demo';
+      if(!demo&&period.value==='demo')period.value='week';
+      presets();render();
+    });
     window.addEventListener('storage',e=>{if(e.key==='hydrocasa_ledger_v2'&&!q('consumption-page').hidden)render();});
     presets();route();
   })();

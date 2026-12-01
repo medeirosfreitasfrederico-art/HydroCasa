@@ -618,24 +618,13 @@ function close(){if(!overlay||overlay.hidden)return;overlay.hidden=true;document
 
 /* ---------- Pontos de acesso ---------- */
 function mountEntryPoints(){
- // 1) Cabeçalho: sempre visível, em todas as páginas.
- const actions=q('.header-actions');
- if(actions&&!q('#hydroReportBtn')){
-  const b=document.createElement('button');b.type='button';b.id='hydroReportBtn';b.className='report-header-btn';b.setAttribute('aria-haspopup','dialog');b.title='Gerar relatório em PDF';
-  b.innerHTML=icon+'<span>Relatório PDF</span>';b.onclick=()=>open();
-  actions.insertBefore(b,q('#hydroProfileBtn')||actions.firstChild);
- }
- // 2) Painel: cartão de destaque com atalhos de período.
- const anchor=q('#alertsOverview')||q('#dashboard-page .dashboard-shortcuts-area');
- if(anchor&&!q('#reportCta')){
-  const card=document.createElement('section');card.id='reportCta';card.className='report-cta';card.setAttribute('aria-labelledby','reportCtaTitle');
-  card.innerHTML=`<div class="report-cta-icon" aria-hidden="true">${icon}</div><div class="report-cta-copy"><span class="report-kicker">NOVO · RELATÓRIO COMPLETO</span><h2 id="reportCtaTitle">Baixe o relatório da sua água em PDF</h2><p>Consumo, quanto já foi gasto, a previsão da conta e o valor esperado para os moradores — em um arquivo fácil de ler e compartilhar.</p></div><div class="report-cta-actions"><div class="report-cta-quick" role="group" aria-label="Atalhos de período"><button type="button" data-quick="today">Hoje</button><button type="button" data-quick="thisMonth">Este mês</button><button type="button" data-quick="lastMonth">Mês passado</button><button type="button" data-quick="lastYear">Ano passado</button></div><button type="button" class="primary-btn report-cta-main">${downloadIcon}<span>Gerar relatório PDF</span></button></div>`;
-  card.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>open({period:b.dataset.quick}));
-  card.querySelector('.report-cta-main').onclick=()=>open();
-  anchor.after(card);
-  // Mostra apenas na Visão geral, como os demais cartões de resumo.
-  const sync=()=>{card.hidden=(document.body.dataset.uxTab||'dashboard')!=='dashboard';};
-  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-ux-tab']});sync();
+ const tools=q('#overviewTools');
+ if(tools&&!q('#hydroReportBtn')){
+  const button=document.createElement('button');
+  button.type='button';button.id='hydroReportBtn';button.className='ghost-btn';
+  button.setAttribute('aria-haspopup','dialog');
+  button.textContent='Relatório PDF';button.onclick=()=>open();
+  tools.append(button);
  }
  // 3) Meu consumo: usa o período filtrado na página.
  const refresh=q('#refreshConsumption');
@@ -647,7 +636,6 @@ function mountEntryPoints(){
  }
 }
 root.HydroReport.open=open;root.HydroReport.close=close;
+window.addEventListener('hydrocasa:inicio-pronto',mountEntryPoints,{once:true});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountEntryPoints);else mountEntryPoints();
-// Os alertas criam o cartão de visão geral depois; reposiciona o destaque quando ele surgir.
-window.addEventListener('load',()=>{const cta=q('#reportCta'),alerts=q('#alertsOverview');if(cta&&alerts&&alerts.nextElementSibling!==cta)alerts.after(cta);});
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -6,10 +6,12 @@ const path=require('node:path');
 const http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.join(__dirname,'../HydroCasa_ESP32_LittleFS1.0.0-20261001T112649Z-1-001/HydroCasa_ESP32_LittleFS1.0.0/data');
+const securityHeaders=require(path.join(root,'vercel.json')).headers[0].headers;
 const live={ok:true,device_id:'test-device',session_id:'test-session',liters1:0,liters2:0,flow1_lpm:2,flow2_lpm:1,pulses1:0,pulses2:0,uptime_ms:10000};
 const types={'.js':'application/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.png':'image/png','.jpeg':'image/jpeg'};
 const server=http.createServer((req,res)=>{
   const url=req.url.split('?')[0];
+  for(const {key,value} of securityHeaders)res.setHeader(key,value);
   if(url.startsWith('/api/')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(url==='/api/live'?live:{ok:true}));return;}
   const file=path.join(root,url==='/'?'index.html':decodeURIComponent(url.slice(1)));
   if(!file.startsWith(root)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}
@@ -29,7 +31,7 @@ function seedLedger(){
   try{
     const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'America/Sao_Paulo',locale:'pt-BR',acceptDownloads:true});
     await context.addInitScript(ledger=>{try{if(!sessionStorage.getItem('seeded')){localStorage.setItem('hydrocasa_ledger_v2',ledger);sessionStorage.setItem('seeded','1');}}catch{}},seedLedger());
-    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/falha ao atualizar/.test(m.text()))errors.push(m.text());});
+    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/falha ao atualizar|violates the following Content Security Policy directive/.test(m.text()))errors.push(m.text());});
     await page.goto(base);
     await page.waitForFunction(()=>document.querySelector('#connectionBadge').textContent.includes('Online'));
     assert.match(await page.locator('#flow1').textContent(),/0,002 m³\/min/);
@@ -37,7 +39,11 @@ function seedLedger(){
     await page.waitForTimeout(2500);
     assert.equal(await page.locator('.demo-dialog-backdrop').count(),0,'diálogo de demonstração indevido');
 
-    // Primeiro acesso: boas-vindas guiada configura moradores, sensores e preço.
+    // Primeiro acesso mostra os dados. O assistente abre quando solicitado.
+    assert.equal(await page.locator('.hc-wiz').count(),0);
+    assert.equal(await page.locator('#overviewTitle').innerText(),'Consumo de água');
+    assert.equal(await page.locator('#simulatorFrame').getAttribute('src'),null);
+    await page.locator('#overviewSetupButton').click();
     await page.locator('.hc-wiz').waitFor();
     await page.locator('[data-w=next]').click();                 // Começar
     await page.locator('[data-w=plus]').click();                 // 3 → 4 moradores
@@ -52,7 +58,7 @@ function seedLedger(){
     let saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('hydrocasa_ledger_v2')).household);
     assert.equal(saved.residents,4);assert.equal(saved.ramal1,'Cozinha');assert.equal(saved.ramal2,'Chuveiro');assert.equal(saved.scope,'whole');
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('hydrocasa:financeiro')).pricePerM3),8);
-    assert.equal(await page.locator('.pf-strip').isVisible(),true,'faixa de perfil configurado');
+    assert.equal(await page.locator('#overviewSetupButton').isHidden(),true,'configuração inicial já concluída');
     // "Hoje na sua casa": litros, situação em palavras simples, água correndo agora e gráficos.
     await page.waitForFunction(()=>document.querySelector('#hcLiters').textContent!=='—');
     assert.match(await page.locator('#hcVerdict').textContent(),/esperado/);
@@ -60,7 +66,7 @@ function seedLedger(){
     assert.match(await page.locator('#hcGaugeCap').textContent(),/608 L/);
     assert.equal(await page.locator('#hcWeek .hc-day').count(),7);
     assert.match(await page.locator('#hcSplit').textContent(),/Chuveiro/);
-    assert.equal(await page.locator('.hero-premium').isVisible(),false,'com perfil, a página começa pelos números');
+    assert.ok((await page.locator('#hcLiters').boundingBox()).y<480,'leitura principal acima da dobra');
     // Quanto sua água custa: previsão por período, ritmo atual e simulador de economia.
     assert.match(await page.locator('#hcCustoBody').textContent(),/Previsão para o mês\s*R\$/);
     await page.locator('[data-cp=thisWeek]').click();
@@ -186,7 +192,32 @@ function seedLedger(){
     await page.keyboard.press('Escape');
     await page.locator('[data-panel=settings]').click();assert.match(await page.locator('#methodologyContent').textContent(),/Fontes e estudos/);
     await page.locator('#themeBtn').click();await page.screenshot({path:'/tmp/hydrocasa-system-mobile-dark.png',fullPage:true});
+    await page.locator('.page-nav [data-page=simulator]').click();
+    const simulator=page.frameLocator('#simulatorFrame');
+    const before=await simulator.locator('#simDaily').textContent();
+    await simulator.locator('#simResidents').fill('5');
+    assert.equal(await simulator.locator('#simResidentsValue').textContent(),'5');
+    assert.notEqual(await simulator.locator('#simDaily').textContent(),before);
     assert.deepEqual(errors,[]);
-    console.log('Browser checks passed: connection, welcome wizard, today summary and charts, profile drawer, finance settings, PDF report (period, checklist, bill helper, download), consumption shortcut, justify-consumption assistant, leak warning, mobile width and dark theme.');
+
+    // Hospedagem estática: o histórico pode ser aberto direto e mostra dados de exemplo.
+    const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'pt-BR'});
+    await mobile.route('**/api/live',route=>route.fulfill({status:404}));
+    const visitor=await mobile.newPage();
+    await visitor.goto(base+'/?pagina=consumo');
+    await visitor.locator('#historyRows .history-demo-row').first().waitFor();
+    assert.equal(await visitor.locator('#historyRows .history-demo-row').count(),7);
+    assert.equal(await visitor.locator('#historyR1Head').textContent(),'Cozinha');
+    await visitor.locator('.history-calendar-link').click();
+    await visitor.locator('#calendarGrid').waitFor({state:'visible'});
+    await visitor.locator('.page-nav a[data-page=dashboard]').click();
+    assert.match(await visitor.locator('#overviewSource').textContent(),/Demonstração.*fictícios/);
+    assert.match(await visitor.locator('#hcLiters').textContent(),/^\d+$/);
+    assert.ok((await visitor.locator('#hcWeek').boundingBox()).y<844);
+    assert.equal(await visitor.locator('.hc-wiz').count(),0);
+    assert.equal(await visitor.locator('#simulatorFrame').getAttribute('src'),null);
+    assert.equal(await visitor.evaluate(()=>localStorage.getItem('hydrocasa_ledger_v2')),null);
+    await mobile.close();
+    console.log('Browser checks passed: connection, welcome wizard, today summary and charts, profile drawer, finance settings, PDF report (period, checklist, bill helper, download), consumption shortcut, justify-consumption assistant, leak warning, mobile width, dark theme, the sandboxed simulator under CSP and the public mobile demo.');
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

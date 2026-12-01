@@ -176,7 +176,7 @@ function save(){
  setDirty(false);msg('✓ Perfil salvo. As comparações e o relatório já usam os novos valores.','ok');
  q('#pfMessage').tabIndex=-1;q('#pfMessage').focus({preventScroll:true});
  layer.querySelector('.pf-hero').classList.remove('pf-pulse');void layer.offsetWidth;layer.querySelector('.pf-hero').classList.add('pf-pulse');
- renderStats();syncDashboard();
+ renderStats();syncCard();
 }
 function open(focusId){
  if(!layer)buildDrawer();
@@ -217,43 +217,11 @@ if(card&&controls){
  };
  ['input','change'].forEach(ev=>card.addEventListener(ev,sync));
  card.querySelectorAll('#residentsMinus,#residentsPlus').forEach(b=>b.addEventListener('click',()=>setTimeout(sync)));
- card.querySelector('#householdForm')?.addEventListener('submit',()=>setTimeout(syncDashboard));
+ card.querySelector('#householdForm')?.addEventListener('submit',()=>setTimeout(sync));
  window.addEventListener('hydrocasa:financeiro',sync);
  sync();
 }
 
-/* ---------- Primeiro acesso compacto ---------- */
-const start=q('#hydroInicio');let strip=null;
-function syncDashboard(){
- const p=household(),s=F.read(localStorage);
- syncCard();
- if(!start)return;
- const expanded=(()=>{try{return sessionStorage.getItem('hydrocasa:guia-aberto')==='1';}catch{return false;}})();
- start.classList.toggle('pf-start-done',!!p&&!expanded);
- const details=q('#personalizar'),summary=details?.querySelector('summary');
- if(p&&summary)summary.textContent='✓ Etapa 1 concluída — '+p.residents+' '+(p.residents===1?'morador':'moradores')+' (abrir para editar)';
- if(!strip){
-  strip=document.createElement('div');strip.className='pf-strip';
-  start.prepend(strip);
-  strip.addEventListener('click',e=>{
-   const a=e.target.closest('[data-strip]');if(!a)return;
-   if(a.dataset.strip==='edit')open();
-   if(a.dataset.strip==='guide'){const now=!start.classList.contains('pf-start-done');try{sessionStorage.setItem('hydrocasa:guia-aberto',now?'0':'1');}catch{}syncDashboard();if(!now){const d=q('#personalizar');if(d)d.open=true;}}
-  });
- }
- strip.hidden=!p;
- if(p){
-  const t=todayInfo();
-  strip.innerHTML=`<div class="pf-avatars pf-avatars-strip" aria-hidden="true">${avatars(p.residents,5)}</div>
-  <div class="pf-strip-copy"><span class="pf-kicker">PERFIL CONFIGURADO ✓</span><strong>${esc(s.householdName||'Sua residência')} · ${p.residents} ${p.residents===1?'morador':'moradores'}</strong>
-  <span>Esperado: até ${esc(F.liters(p.residents*p.referenceLiters))} por dia${s.pricePerM3?' · água a '+esc(F.money(s.pricePerM3))+' o m³':''}${t.total!==null?' · hoje: '+esc(F.liters(t.total)):''}</span></div>
-  <div class="pf-strip-actions"><button type="button" class="primary-btn" data-strip="edit">Editar perfil</button><button type="button" class="ghost-btn" data-strip="guide" aria-expanded="${start.classList.contains('pf-start-done')?'false':'true'}">${start.classList.contains('pf-start-done')?'Ver guia de primeiros passos':'Ocultar guia'}</button></div>`;
-  if(details&&start.classList.contains('pf-start-done'))details.open=false;
- }
-}
-window.addEventListener('hydrocasa:financeiro',syncDashboard);
-window.addEventListener('storage',e=>{if(e.key==='hydrocasa_ledger_v2'||e.key===F.STORAGE_KEY)syncDashboard();});
-syncDashboard();
-setInterval(()=>{if(strip&&!strip.hidden&&!document.hidden)syncDashboard();},10000);
+window.addEventListener('storage',e=>{if(e.key==='hydrocasa_ledger_v2'||e.key===F.STORAGE_KEY)syncCard();});
 window.HydroProfile={open,close};
 })();

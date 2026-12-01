@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "sh build-vercel.sh",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'none'; script-src 'self' 'sha256-OUqD+Uc2/ctX1m6LYmFHbda5eICNzCQLi2xax+IFyGA=' 'sha256-Z+4PRIVScCXnCM5CvVY0hZAIxna3ghKnerVseYZlP38=' 'sha256-M4RVUG1bDg/4m4Ka9xcsnuww2nsAi3JY619olQQHhtU=' 'sha256-G9m4sw9suYKO8pie04ogrvRYXFe8YH+2dzlVLFk/0Pk=' 'sha256-NtMS6ogjssJ7uwY7ebJe4KAu9Aw47YmcTPiu4IkxV1E=' 'sha256-gFz6/duM1SO/wFFa8CMrupqeCSHjcixT6vQ8RNeuu6I=' 'sha256-PEKYtKIjAVGmPCVe148TL7GDw2PwczZgi9xgWpMCGxI=' 'sha256-OLZt9cIiAHmbNUDJY/PnZI4r02swNBTl+scXol9ODAg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com; connect-src 'self'; frame-src 'self'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), camera=(), microphone=()"
+        }
+      ]
+    }
+  ]
+}

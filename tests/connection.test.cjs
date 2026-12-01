@@ -39,6 +39,20 @@ test('malformed response does not create a history reading',async()=>{
   const a=setup(async()=>({ok:true,json:async()=>{throw new SyntaxError('bad JSON');}}));await a.poll();
   assert.equal(a.state.connected,false);assert.equal(a.state.lastValidAt,null);assert.equal(Object.keys(a.state.history).length,0);
 });
+test('history sync sends the date without client-supplied sensor readings',async()=>{
+  let snapshot;
+  const a=setup(async (url,options)=>{
+    if(url==='/api/live')return response(valid);
+    assert.equal(url,'/api/daily');
+    snapshot=options;
+    return response({ok:true});
+  });
+  await a.poll();
+  assert.equal(a.state.syncError,false);
+  assert.equal(snapshot.method,'POST');
+  assert.match(snapshot.headers['X-HydroCasa-Date'],/^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(snapshot.body,undefined);
+});
 test('a save error is visible without claiming the live device is disconnected',async()=>{
   const a=setup(async url=>url==='/api/live'?response(valid):{ok:false,status:500});await a.poll();
   assert.equal(a.state.connected,true);assert.equal(a.state.syncError,true);
@@ -56,7 +70,6 @@ test('polling schedules another request only after the current cycle ends',async
   assert.equal([...a.timers.values()].filter(x=>x.ms===2000).length,1);
 });
 test('the public page never calls the unauthenticated reset endpoint',()=>{
-  // O reset remoto foi removido da interface até que o firmware exija autorização (docs/reset-security.md).
   assert.equal(/fetch\([^)]*\/api\/reset|requestJson\([^)]*\/api\/reset/.test(source),false);
 });
 test('initial view does not display absent sensor data as zero',()=>{

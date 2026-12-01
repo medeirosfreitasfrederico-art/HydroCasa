@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+DeviceSecrets.h
+.vercel/
+dist/
+build/
+*.ino*.bin
+*.ino.elf

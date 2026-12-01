@@ -2,13 +2,10 @@
 (()=>{
 'use strict';
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const PROJECT_AFFILIATION='Projeto acadêmico · Engenharia';
-const affiliation=q('#heroAcademic');if(affiliation)affiliation.textContent=PROJECT_AFFILIATION;
-const names={dashboard:'Visão geral',calendar:'Calendário',analysis:'Detalhes',activities:'Justificar consumo',settings:'Sistema'};
-const nav=q('.dashboard-shortcuts'),area=q('.dashboard-shortcuts-area'),hero=q('#dashboard-page .hero-premium'),guide=q('.getting-started'),house=q('.household-card'),metrics=q('.metrics-grid'),compare=q('.comparison-grid');
-if(!nav||!hero||!guide||!house)return;
-let interacted=false,guideDismissed=false,fromHistory=false;
-try{guideDismissed=localStorage.getItem('hydrocasa:tutorial-oculto')==='1';interacted=sessionStorage.getItem('hydrocasa:navegou')==='1';}catch{}
+const names={dashboard:'Resumo',calendar:'Calendário',analysis:'Detalhes',activities:'Registrar atividade',settings:'Configurações'};
+const nav=q('.dashboard-shortcuts'),metrics=q('.metrics-grid'),compare=q('.comparison-grid');
+if(!nav)return;
+let fromHistory=false;
 const tabs=qa('.dashboard-shortcuts .tab');
 nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Seções do painel');
 nav.addEventListener('keydown',e=>{
@@ -27,69 +24,39 @@ for(const t of tabs){
  t.setAttribute('aria-controls',t.dataset.panel);
  if(pane){pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',t.id);pane.tabIndex=-1;}
 }
-const dismiss=document.createElement('button');
-dismiss.type='button';dismiss.className='ghost-btn ux-dismiss';dismiss.textContent='Entendi, ocultar';
-guide.querySelector('.getting-started-heading')?.append(dismiss);
-dismiss.addEventListener('click',()=>{guideDismissed=true;try{localStorage.setItem('hydrocasa:tutorial-oculto','1');}catch{}apply(tabActive());help.focus();});
-const help=document.createElement('button');help.type='button';help.className='ghost-btn ux-help';help.textContent='? Ajuda';help.setAttribute('aria-haspopup','dialog');
-area.insertBefore(help,nav);
-const personalize=document.createElement('details');personalize.className='ux-personalize';personalize.id='personalizar';
-const summary=document.createElement('summary');summary.textContent='Etapa 1 — Quantas pessoas moram na residência?';summary.setAttribute('aria-label','Abrir ou fechar perfil da residência');personalize.append(summary);
-const startProfile=q('#hydroStartProfile');
-if(startProfile){startProfile.append(personalize);}else{area.after(personalize);}
-personalize.append(house);
-const ledgerProfile=(()=>{try{return JSON.parse(localStorage.getItem('hydrocasa_ledger_v2')||'{}').household}catch{return null}})();
-personalize.open=true;
-const overlay=document.createElement('div');overlay.className='ux-drawer';overlay.hidden=true;overlay.innerHTML='<section class="ux-drawer-content" role="dialog" aria-modal="true" aria-labelledby="uxHelpTitle"><button type="button" class="ux-help-close" aria-label="Fechar ajuda">×</button><h2 id="uxHelpTitle">Como usar seu painel</h2><div class="ux-help-body"></div></section>';
-document.body.append(overlay);
-const helpBody=overlay.querySelector('.ux-help-body');
-q('#heroTourButton')?.addEventListener('click',()=>q('#openHydroTour')?.click());
-const tourWrap=q('#tourLaunchWrap'),tourTrigger=q('#openHydroTour');
-if(tourWrap&&tourTrigger){tourTrigger.textContent='✦ Fazer tour guiado';tourWrap.classList.remove('ux-tour-help');}
-helpBody.append(guide.querySelector('.getting-started-steps').cloneNode(true));
-const drawerProfile=helpBody.querySelector('#guideConfigureProfile');if(drawerProfile){drawerProfile.removeAttribute('id');drawerProfile.addEventListener('click',()=>{closeHelp();navigate('dashboard',true,true);personalize.open=true;});}
-const profileLink=q('#guideConfigureProfile');if(profileLink)profileLink.onclick=()=>{personalize.open=true;};
-const drawerCalendar=helpBody.querySelector('#guideOpenCalendar');
-if(drawerCalendar){drawerCalendar.removeAttribute('id');drawerCalendar.onclick=()=>{closeHelp();navigate('calendar',true,true);};}
-let previous=null;
-function closeHelp(){overlay.hidden=true;previous?.focus();}
-help.onclick=()=>{previous=document.activeElement;overlay.hidden=false;overlay.querySelector('button').focus();};
-overlay.querySelector('.ux-help-close').onclick=closeHelp;
-overlay.addEventListener('click',e=>{if(e.target===overlay)closeHelp();});
-overlay.addEventListener('keydown',e=>{
- if(e.key==='Escape'){e.preventDefault();closeHelp();}
- if(e.key==='Tab'){const nodes=qa('.ux-drawer:not([hidden]) button,.ux-drawer:not([hidden]) a');if(!nodes.length)return;const i=nodes.indexOf(document.activeElement);if(e.shiftKey&&i===0){e.preventDefault();nodes[nodes.length-1].focus();}else if(!e.shiftKey&&i===nodes.length-1){e.preventDefault();nodes[0].focus();}}
-});
-
-/* O painel do Perfil da residência (botão do cabeçalho) fica em perfil.js. */
-
 function tabActive(){return tabs.find(t=>t.classList.contains('active'))?.dataset.panel||'dashboard';}
 function apply(id,scroll=false){
- if(!names[id])id='dashboard';
+ if(!Object.hasOwn(names,id))id='dashboard';
  for(const tab of tabs){const selected=tab.dataset.panel===id;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;}
  const overview=id==='dashboard';
- guide.hidden=!overview||guideDismissed;
- personalize.hidden=!overview;
  metrics.hidden=!overview;
  compare.hidden=!overview;
- hero.classList.toggle('ux-hero-compact',!overview);
- hero.hidden=!overview;
+ for(const selector of ['#overviewHeading','#overviewReadings','#deviceHelp','#como-funciona']){
+  q(selector).hidden=!overview;
+ }
  document.body.dataset.uxTab=id;
- document.title=names[id]+' | HydroCasa';
- const pane=q('#'+id);
- if(scroll&&pane){requestAnimationFrame(()=>{pane.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});pane.focus({preventScroll:true});});}
+ const pane=overview?q('#overviewTitle'):q('#'+id);
+ if(scroll&&pane&&!q('#dashboard-page').hidden){requestAnimationFrame(()=>{(overview?pane:nav).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});pane.focus({preventScroll:true});});}
 }
 function navigate(id,scroll=true,push=true){
- if(!names[id])return;
+ if(!Object.hasOwn(names,id))return;
  if(tabActive()!==id){tabs.find(t=>t.dataset.panel===id)?.click();}
- interacted=true;try{sessionStorage.setItem('hydrocasa:navegou','1');}catch{}
  apply(id,scroll);
  if(push&&!fromHistory){const u=new URL(location.href);u.hash=id==='dashboard'?'visao-geral':id==='analysis'?'analise':id==='activities'?'atividades':id==='calendar'?'calendario':'sistema';if(u.href!==location.href)history.pushState({hydroTab:id},'',u);}
 }
 tabs.forEach(t=>t.addEventListener('click',()=>{if(!fromHistory)navigate(t.dataset.panel,true,true);}));
 const hashToId={'#visao-geral':'dashboard','#calendario':'calendar','#analise':'analysis','#atividades':'activities','#sistema':'settings'};
-function routeHash(){const id=hashToId[location.hash.toLowerCase()]||'dashboard';fromHistory=true;if(tabActive()!==id){tabs.find(t=>t.dataset.panel===id)?.click();}apply(id,location.hash.length>0);fromHistory=false;}
-window.addEventListener('popstate',routeHash);window.addEventListener('hashchange',routeHash);
+function routeHash(){
+ if(q('#dashboard-page').hidden)return;
+ const tab=hashToId[location.hash.toLowerCase()];
+ const id=tab||'dashboard';
+ fromHistory=true;
+ if(tabActive()!==id)tabs.find(t=>t.dataset.panel===id)?.click();
+ apply(id,!!tab);
+ fromHistory=false;
+}
+window.addEventListener('hydrocasa:overview',routeHash);
+window.addEventListener('hashchange',routeHash);
 // Carregamentos e F5 sempre iniciam no cabeçalho, sem rolar para a aba.
 const initialTab=hashToId[location.hash.toLowerCase()]||'dashboard';
 fromHistory=true;
@@ -109,7 +76,6 @@ document.querySelectorAll('a[href="#top"],[aria-label*="voltar ao topo" i]').for
   window.scrollTo({top:0,left:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  });
 });
-q('#heroPrimaryLink')?.addEventListener('click',e=>{e.preventDefault();navigate('dashboard',false,false);q('.metrics-grid')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});
 function repaint(){
  const live=document.body.dataset.connectionState==='online';
  const map=q('.pipe-diagram'),tag=q('.water-map .live-dot');
@@ -118,7 +84,6 @@ function repaint(){
  const d=q('#donut');if(d)d.dataset.uxEmpty=d.dataset.empty==='true'?'true':'false';
  const theme=q('#themeBtn');if(theme){const dark=document.body.classList.contains('dark');theme.setAttribute('aria-pressed',String(dark));theme.setAttribute('aria-label',dark?'Ativar modo claro':'Ativar modo escuro');}
  const status=q('#statusText');if(status&&status.textContent.trim()==='Monitorando'&&!live)status.textContent='Aguardando conexão';
- const time=q('#clock');if(time&&(time.textContent.trim()==='--:--:--'||time.textContent.trim()===''))time.textContent=new Date().toLocaleTimeString('pt-BR');
 }
 new MutationObserver(repaint).observe(document.body,{attributes:true,attributeFilter:['class','data-connection-state']});
 setInterval(repaint,1500);repaint();
